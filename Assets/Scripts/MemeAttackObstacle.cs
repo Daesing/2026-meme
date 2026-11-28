@@ -36,6 +36,8 @@ public class MemeAttackObstacle : MonoBehaviour
     private float activeMoveSpeed = 10f;
     private Vector2 activeMoveDirection = Vector2.right;
     private float activeScaleMultiplier = 1f;
+    private Vector3 initialLocalScale = Vector3.one;
+    private bool initialLocalScaleCached;
     private Color baseColor = Color.white;
     private bool baseColorCached;
     private Action onAttackBeginCallback;
@@ -132,14 +134,7 @@ public class MemeAttackObstacle : MonoBehaviour
         out Vector3 boundsSize)
     {
         Collider2D col = ObstacleCollider;
-        if (col == null)
-        {
-            boundsCenter = spawnPos;
-            boundsSize = Vector3.zero;
-            return false;
-        }
-
-        if (gameObject.scene.IsValid() && gameObject.activeInHierarchy && col.enabled)
+        if (col != null && gameObject.scene.IsValid() && gameObject.activeInHierarchy && col.enabled)
         {
             Physics2D.SyncTransforms();
             Bounds colliderBounds = col.bounds;
@@ -152,25 +147,105 @@ public class MemeAttackObstacle : MonoBehaviour
             }
         }
 
-        if (!TryGetLocalColliderBounds(col, overrideSprite, out Vector2 localCenter, out Vector2 localSize))
+        if (col != null && TryGetLocalColliderBounds(col, overrideSprite, out Vector2 localCenter, out Vector2 localSize))
         {
-            boundsCenter = spawnPos;
-            boundsSize = Vector3.zero;
-            return false;
+            Vector3 effectiveScale = GetEffectiveWorldScale(scaleMultiplier);
+            boundsCenter = new Vector3(
+                spawnPos.x + localCenter.x * effectiveScale.x,
+                spawnPos.y + localCenter.y * effectiveScale.y,
+                spawnPos.z
+            );
+            boundsSize = new Vector3(
+                Mathf.Abs(localSize.x * effectiveScale.x),
+                Mathf.Abs(localSize.y * effectiveScale.y),
+                0f
+            );
+            if (boundsSize.x > 0f || boundsSize.y > 0f)
+            {
+                return true;
+            }
         }
 
-        float scale = scaleMultiplier > 0f ? scaleMultiplier : 1f;
-        boundsCenter = new Vector3(
-            spawnPos.x + localCenter.x * scale,
-            spawnPos.y + localCenter.y * scale,
-            spawnPos.z
+        if (TryGetSpriteWorldBounds(spawnPos, scaleMultiplier, overrideSprite, out boundsCenter, out boundsSize))
+        {
+            return true;
+        }
+
+        boundsCenter = spawnPos;
+        boundsSize = Vector3.zero;
+        return false;
+    }
+
+    public bool TryGetWorldHeight(
+        Vector3 spawnPos,
+        float scaleMultiplier,
+        Sprite overrideSprite,
+        out float worldHeight)
+    {
+        if (TryGetTrajectoryBounds(spawnPos, scaleMultiplier, overrideSprite, out _, out Vector3 boundsSize)
+            && boundsSize.y > 0f)
+        {
+            worldHeight = boundsSize.y;
+            return true;
+        }
+
+        worldHeight = 0f;
+        return false;
+    }
+
+    private bool TryGetSpriteWorldBounds(
+        Vector3 spawnPos,
+        float scaleMultiplier,
+        Sprite overrideSprite,
+        out Vector3 boundsCenter,
+        out Vector3 boundsSize)
+    {
+        SpriteRenderer sr = spriteRenderer != null ? spriteRenderer : GetComponent<SpriteRenderer>();
+
+        if (sr != null && gameObject.scene.IsValid() && gameObject.activeInHierarchy && sr.sprite != null)
+        {
+            Bounds spriteBounds = sr.bounds;
+            if (spriteBounds.size.x > 0f || spriteBounds.size.y > 0f)
+            {
+                Vector3 centerOffset = spriteBounds.center - transform.position;
+                boundsCenter = spawnPos + centerOffset;
+                boundsSize = spriteBounds.size;
+                return true;
+            }
+        }
+
+        Sprite targetSprite = overrideSprite != null ? overrideSprite : (sr != null ? sr.sprite : null);
+        if (targetSprite != null)
+        {
+            Vector3 effectiveScale = GetEffectiveWorldScale(scaleMultiplier);
+            Bounds localBounds = targetSprite.bounds;
+            boundsCenter = new Vector3(
+                spawnPos.x + localBounds.center.x * effectiveScale.x,
+                spawnPos.y + localBounds.center.y * effectiveScale.y,
+                spawnPos.z
+            );
+            boundsSize = new Vector3(
+                Mathf.Abs(localBounds.size.x * effectiveScale.x),
+                Mathf.Abs(localBounds.size.y * effectiveScale.y),
+                0f
+            );
+            return boundsSize.x > 0f || boundsSize.y > 0f;
+        }
+
+        boundsCenter = spawnPos;
+        boundsSize = Vector3.zero;
+        return false;
+    }
+
+    private Vector3 GetEffectiveWorldScale(float scaleMultiplier)
+    {
+        float effectiveMultiplier = scaleMultiplier > 0f ? scaleMultiplier : 1f;
+        Vector3 baseScale = initialLocalScaleCached ? initialLocalScale : transform.localScale;
+        return new Vector3(
+            baseScale.x * effectiveMultiplier,
+            baseScale.y * effectiveMultiplier,
+            baseScale.z * effectiveMultiplier
         );
-        boundsSize = new Vector3(
-            Mathf.Abs(localSize.x * scale),
-            Mathf.Abs(localSize.y * scale),
-            0f
-        );
-        return boundsSize.x > 0f || boundsSize.y > 0f;
     }
 
     private static bool TryGetLocalColliderBounds(
@@ -372,7 +447,7 @@ public class MemeAttackObstacle : MonoBehaviour
         hasHitPlayer = false;
 
         spriteRenderer.flipX = activeMoveDirection.x < -0.01f;
-        transform.localScale = Vector3.one * activeScaleMultiplier;
+        transform.localScale = initialLocalScale * activeScaleMultiplier;
 
         BeginAttack();
     }
@@ -585,6 +660,12 @@ public class MemeAttackObstacle : MonoBehaviour
 
     private void EnsureComponents()
     {
+        if (!initialLocalScaleCached)
+        {
+            initialLocalScale = transform.localScale;
+            initialLocalScaleCached = true;
+        }
+
         if (spriteRenderer == null)
         {
             spriteRenderer = GetComponent<SpriteRenderer>();

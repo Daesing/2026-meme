@@ -46,9 +46,15 @@ public class MemeWaveData : ScriptableObject
         [Tooltip("이 스텝에서 발사할 장애물 개수 (기본값 1)")]
         [Min(1)] public int count = 1;
 
+        [Tooltip("Count가 2 이상일 때 발사 간격(초). 0이면 동시 발사, 0보다 크면 해당 초 간격으로 1발씩 순차 발사합니다.")]
+        [Min(0f)] public float spawnInterval = 0f;
+
         [FormerlySerializedAs("formationOverride")]
         [Tooltip("이 스텝에 적용할 포메이션")]
         public MemeFormationType formation = MemeFormationType.Single;
+
+        [Tooltip("Formation이 FanSpread일 때 부채꼴이 퍼지는 전체 각도(도)")]
+        [Range(5f, 180f)] public float fanSpreadAngle = 45f;
 
         [Space(4)]
         [Header("4. 플레이어 추적 (Tracking)")]
@@ -68,6 +74,8 @@ public class MemeWaveData : ScriptableObject
         public float EffectiveDelay => Mathf.Max(0f, delay);
         public float EffectiveSpeedMultiplier => speedMultiplier > 0f ? speedMultiplier : 1f;
         public int EffectiveCount => Mathf.Max(1, count);
+        public float EffectiveSpawnInterval => Mathf.Max(0f, spawnInterval);
+        public float EffectiveFanSpreadAngle => fanSpreadAngle > 0f ? Mathf.Clamp(fanSpreadAngle, 5f, 180f) : 45f;
         public float EffectiveHomingDuration => Mathf.Max(0f, homingDuration);
         public float EffectiveTurnSpeed => Mathf.Max(0f, turnSpeed);
     }

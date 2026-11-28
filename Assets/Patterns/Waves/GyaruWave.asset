@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00b60cf8c72a49c4a890b058e08e9974, type: 3}
+  m_Name: GyaruWave
+  m_EditorClassIdentifier: Assembly-CSharp::MemeWaveData
+  waveName: "\uBBF8\uB098\uBBF8\uAC38\uB8E8"
+  minUnlockScore: 0
+  weight: 1
+  postWaveDelay: 1.2
+  waveBgm: {fileID: 0}
+  restoreMainBgmOnEnd: 1
+  steps:
+  - pattern: {fileID: 11400000, guid: c79c58fca86443843ac5e6bd9e637eff, type: 2}
+    delay: 0
+    speedMultiplier: 1
+    spawnSide: 3
+    useRandomHeight: 1
+    height: 0
+    count: 1
+    spawnInterval: 0
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 1
+    homingDuration: 1.2
+    turnSpeed: 160
+  - pattern: {fileID: 11400000, guid: c79c58fca86443843ac5e6bd9e637eff, type: 2}
+    delay: 2
+    speedMultiplier: 1
+    spawnSide: 1
+    useRandomHeight: 0
+    height: 0
+    count: 1
+    spawnInterval: 0
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 2
+    homingDuration: 0.5
+    turnSpeed: 160
+  - pattern: {fileID: 11400000, guid: c79c58fca86443843ac5e6bd9e637eff, type: 2}
+    delay: 4
+    speedMultiplier: 1
+    spawnSide: 2
+    useRandomHeight: 0
+    height: 0.7
+    count: 3
+    spawnInterval: 0
+    formation: 3
+    fanSpreadAngle: 45
+    trackingMode: 0
+    homingDuration: 1.2
+    turnSpeed: 160

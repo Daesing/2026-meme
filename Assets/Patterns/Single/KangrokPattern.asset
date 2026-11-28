@@ -18,8 +18,8 @@ MonoBehaviour:
   projectileScaleMultiplier: 1
   moveSpeed: 15
   warningStyle: 1
-  warningDuration: 0
-  trajectoryThickness: 0.15
+  warningDuration: 1
+  trajectoryThickness: 1
   trajectoryColor: {r: 0, g: 1, b: 1, a: 0.35}
   blinkCount: 3
   warningSfx: {fileID: 0}

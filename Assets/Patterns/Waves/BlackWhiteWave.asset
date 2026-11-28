@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00b60cf8c72a49c4a890b058e08e9974, type: 3}
   m_Name: BlackWhiteWave
   m_EditorClassIdentifier: Assembly-CSharp::MemeWaveData
-  waveName: "\uD751\uBC31\uC694\uB9AC\uC0AC2 \uBA85\uC7A5\uBA74\uBAA8"
+  waveName: "\uD751\uBC31\uC694\uB9AC\uC0AC2 \uBA85\uC7A5\uBA74"
   minUnlockScore: 0
   weight: 1
   postWaveDelay: 1.2
@@ -24,20 +24,63 @@ MonoBehaviour:
     speedMultiplier: 1
     spawnSide: 3
     useRandomHeight: 0
-    height: 0.5
-    count: 1
+    height: 0.029
+    count: 2
+    spawnInterval: 1
     formation: 1
-    trackingMode: 1
+    fanSpreadAngle: 45
+    trackingMode: 0
     homingDuration: 0.5
     turnSpeed: 300
-  - pattern: {fileID: 11400000, guid: 2bd1047424d33514bb7bc2162b4d7c54, type: 2}
-    delay: 10
+  - pattern: {fileID: 11400000, guid: c28a3159925a6f84e836b41d264a42d2, type: 2}
+    delay: 4
+    speedMultiplier: 1
+    spawnSide: 2
+    useRandomHeight: 0
+    height: 0.772
+    count: 3
+    spawnInterval: 0.3
+    formation: 3
+    fanSpreadAngle: 60
+    trackingMode: 0
+    homingDuration: 1.2
+    turnSpeed: 160
+  - pattern: {fileID: 11400000, guid: c28a3159925a6f84e836b41d264a42d2, type: 2}
+    delay: 6
     speedMultiplier: 1
     spawnSide: 3
     useRandomHeight: 0
     height: 0.5
     count: 1
+    spawnInterval: 0
     formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 2
+    homingDuration: 0.5
+    turnSpeed: 300
+  - pattern: {fileID: 11400000, guid: 2bd1047424d33514bb7bc2162b4d7c54, type: 2}
+    delay: 14.5
+    speedMultiplier: 1
+    spawnSide: 3
+    useRandomHeight: 0
+    height: 0.5
+    count: 3
+    spawnInterval: 0.5
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 1
+    homingDuration: 1.2
+    turnSpeed: 160
+  - pattern: {fileID: 11400000, guid: 2bd1047424d33514bb7bc2162b4d7c54, type: 2}
+    delay: 17
+    speedMultiplier: 1
+    spawnSide: 3
+    useRandomHeight: 0
+    height: 0.5
+    count: 2
+    spawnInterval: 0
+    formation: 1
+    fanSpreadAngle: 45
     trackingMode: 1
     homingDuration: 1.2
     turnSpeed: 160
@@ -48,7 +91,9 @@ MonoBehaviour:
     useRandomHeight: 0
     height: 0.5
     count: 1
+    spawnInterval: 0
     formation: 0
+    fanSpreadAngle: 45
     trackingMode: 0
     homingDuration: 1.2
     turnSpeed: 160

@@ -17,7 +17,6 @@ public static class MemeSetupTool
     private const string WarningMarkName = "WarningMark";
     private const float TargetPixelsPerUnit = 400f;
     private const float HitboxScale = 0.75f;
-    private const float WarningDuration = 0.6f;
     private const float WarningFontSize = 26f;
 
     [MenuItem("Tools/Meme Game/Setup Meme Attack")]
@@ -86,7 +85,7 @@ public static class MemeSetupTool
         }
 
         MemePatternData defaultPattern = CreateOrUpdateDefaultPattern(prefabComponent, obstacleSprite, obstacleMaterial, attackClip);
-        MemeAttackSpawner spawner = SetupSceneSpawner(defaultPattern);
+        MemeAttackSpawner spawner = SetupSceneSpawner();
         AudioManager audioManager = SetupSceneAudioManager();
 
         AssetDatabase.SaveAssets();
@@ -105,7 +104,7 @@ public static class MemeSetupTool
             $"- 효과음: {(attackClip != null ? audioPath : "없음")}\n" +
             $"- 프리팹: {DefaultPrefabPath} (MemeAttackObstacle + 경고용 '!' TextMeshPro 자식 포함)\n" +
             $"- 패턴 에셋: {DefaultPatternPath}\n" +
-            $"- 씬 스포너: {(spawner != null ? $"{spawner.name} (MemeAttackSpawner, 패턴 등록 완료)" : "없음")}\n" +
+            $"- 씬 스포너: {(spawner != null ? $"{spawner.name} (MemeAttackSpawner 확인 완료)" : "없음")}\n" +
             $"- 오디오 매니저: {(audioManager != null ? $"{audioManager.name} (AudioManager 확인 완료)" : "없음")}"
         );
     }
@@ -365,7 +364,7 @@ public static class MemeSetupTool
         return pattern;
     }
 
-    private static MemeAttackSpawner SetupSceneSpawner(MemePatternData defaultPattern)
+    private static MemeAttackSpawner SetupSceneSpawner()
     {
         MemeAttackSpawner spawner = UnityEngine.Object.FindAnyObjectByType<MemeAttackSpawner>();
         if (spawner == null)
@@ -376,22 +375,18 @@ public static class MemeSetupTool
         }
 
         SerializedObject serializedSpawner = new SerializedObject(spawner);
-        serializedSpawner.FindProperty("orderMode").enumValueIndex = (int)MemeOrderMode.ShuffleBag;
-        serializedSpawner.FindProperty("warningDuration").floatValue = WarningDuration;
-        serializedSpawner.FindProperty("repeatSpawn").boolValue = false;
+        SerializedProperty repeatSpawnProp = serializedSpawner.FindProperty("repeatSpawn");
+        if (repeatSpawnProp != null)
+        {
+            repeatSpawnProp.boolValue = false;
+        }
 
         GameObject trajectoryPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/WarningTrajectory.prefab");
-        if (trajectoryPrefab != null)
+        SerializedProperty trajectoryWarningProp = serializedSpawner.FindProperty("trajectoryWarningPrefab");
+        if (trajectoryPrefab != null && trajectoryWarningProp != null)
         {
-            serializedSpawner.FindProperty("trajectoryWarningPrefab").objectReferenceValue = trajectoryPrefab;
+            trajectoryWarningProp.objectReferenceValue = trajectoryPrefab;
         }
-
-        SerializedProperty patternsProp = serializedSpawner.FindProperty("patterns");
-        if (patternsProp.arraySize == 0)
-        {
-            patternsProp.InsertArrayElementAtIndex(0);
-        }
-        patternsProp.GetArrayElementAtIndex(0).objectReferenceValue = defaultPattern;
 
         serializedSpawner.ApplyModifiedProperties();
 

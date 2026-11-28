@@ -46,9 +46,17 @@ public class MemeWaveDataEditor : Editor
         "Count",
         "이 스텝에서 발사할 장애물 개수 (기본값 1)");
 
+    private static readonly GUIContent SpawnIntervalLabel = new GUIContent(
+        "Spawn Interval",
+        "Count가 2 이상일 때 발사 간격(초). 0이면 동시 발사, 0보다 크면 해당 초 간격으로 1발씩 순차 발사합니다.");
+
     private static readonly GUIContent FormationLabel = new GUIContent(
         "Formation",
         "이 스텝에 적용할 포메이션");
+
+    private static readonly GUIContent FanSpreadAngleLabel = new GUIContent(
+        "Fan Spread Angle",
+        "Formation이 FanSpread일 때 부채꼴이 퍼지는 전체 각도(도)");
 
     // 4. 플레이어 추적 (Tracking)
     private static readonly GUIContent TrackingModeLabel = new GUIContent(
@@ -183,7 +191,9 @@ public class MemeWaveDataEditor : Editor
         SerializedProperty heightProp = stepProp.FindPropertyRelative("height");
 
         SerializedProperty countProp = stepProp.FindPropertyRelative("count");
+        SerializedProperty spawnIntervalProp = stepProp.FindPropertyRelative("spawnInterval");
         SerializedProperty formationProp = stepProp.FindPropertyRelative("formation");
+        SerializedProperty fanSpreadAngleProp = stepProp.FindPropertyRelative("fanSpreadAngle");
 
         SerializedProperty trackingModeProp = stepProp.FindPropertyRelative("trackingMode");
         SerializedProperty homingDurationProp = stepProp.FindPropertyRelative("homingDuration");
@@ -255,7 +265,18 @@ public class MemeWaveDataEditor : Editor
             // 3. 개수 및 포메이션 (Formation)
             DrawDivider();
             DrawField(countProp, CountLabel);
+            bool isSingleShot = countProp != null && countProp.intValue <= 1;
+            using (new EditorGUI.DisabledScope(isSingleShot))
+            {
+                DrawField(spawnIntervalProp, SpawnIntervalLabel);
+            }
             DrawField(formationProp, FormationLabel);
+            bool isFanSpread = formationProp != null
+                && formationProp.enumValueIndex == (int)MemeFormationType.FanSpread;
+            if (isFanSpread)
+            {
+                DrawField(fanSpreadAngleProp, FanSpreadAngleLabel);
+            }
 
             // 4. 플레이어 추적 (Tracking)
             DrawDivider();
@@ -299,7 +320,9 @@ public class MemeWaveDataEditor : Editor
         SetFloat(stepProp, "height", 0.5f);
 
         SetInt(stepProp, "count", 1);
+        SetFloat(stepProp, "spawnInterval", 0f);
         SetEnumIndex(stepProp, "formation", (int)MemeFormationType.Single);
+        SetFloat(stepProp, "fanSpreadAngle", 45f);
 
         SetEnumIndex(stepProp, "trackingMode", (int)TrackingMode.None);
         SetFloat(stepProp, "homingDuration", 1.2f);
