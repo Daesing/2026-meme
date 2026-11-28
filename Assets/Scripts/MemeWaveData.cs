@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public enum SpawnSideOverride
 {
@@ -15,29 +16,60 @@ public class MemeWaveData : ScriptableObject
     [System.Serializable]
     public class WaveStep
     {
+        [Header("1. 기본 패턴 및 타이밍")]
         [Tooltip("출격시킬 기존 단품 밈 패턴 에셋 (MemePatternData)")]
         public MemePatternData pattern;
 
+        [FormerlySerializedAs("delayFromWaveStart")]
         [Tooltip("웨이브 시작 후 몇 초 뒤에 이 패턴을 발사할지 (0이면 즉시 동시 출격)")]
-        [Min(0f)] public float delayFromWaveStart = 0f;
-
-        [Tooltip("체크하면 패턴 기본 방향 대신 아래 스폰 방향 설정을 사용합니다.")]
-        public bool overrideSpawnSide = false;
-
-        [Tooltip("overrideSpawnSide 체크 시 적용할 스폰 방향")]
-        public SpawnSideOverride spawnSideOverride = SpawnSideOverride.RandomHorizontal;
-
-        [Tooltip("체크하면 0.0~1.0 정규화 높이로 스폰 위치를 지정합니다. (0.15 바닥 슬라이딩, 0.5 중단, 0.8 상단 공중)")]
-        public bool overrideNormalizedHeight = false;
-
-        [Tooltip("정규화 스폰 높이 (0.0 = 최하단, 0.5 = 중단, 1.0 = 최상단)")]
-        [Range(0f, 1f)] public float normalizedHeight = 0.5f;
+        [Min(0f)] public float delay = 0f;
 
         [Tooltip("코스 연출용 개별 이동 속도 배율 (기본값 1)")]
         [Min(0.1f)] public float speedMultiplier = 1f;
 
+        [Space(4)]
+        [Header("2. 스폰 위치 (Spawn)")]
+        [FormerlySerializedAs("spawnSideOverride")]
+        [Tooltip("장애물이 등장할 스폰 방향")]
+        public SpawnSideOverride spawnSide = SpawnSideOverride.RandomHorizontal;
+
+        [Tooltip("체크하면 지정한 Height 대신 스포너의 좌/우 스폰 높이 범위 내에서 랜덤 높이로 등장합니다.")]
+        public bool useRandomHeight = false;
+
+        [FormerlySerializedAs("normalizedHeight")]
+        [Tooltip("정규화 스폰 높이 (0.0 = 최하단, 0.5 = 중단, 1.0 = 최상단)")]
+        [Range(0f, 1f)] public float height = 0.5f;
+
+        [Space(4)]
+        [Header("3. 개수 및 포메이션 (Formation)")]
+        [FormerlySerializedAs("projectileCountOverride")]
+        [Tooltip("이 스텝에서 발사할 장애물 개수 (기본값 1)")]
+        [Min(1)] public int count = 1;
+
+        [FormerlySerializedAs("formationOverride")]
+        [Tooltip("이 스텝에 적용할 포메이션")]
+        public MemeFormationType formation = MemeFormationType.Single;
+
+        [Space(4)]
+        [Header("4. 플레이어 추적 (Tracking)")]
+        [FormerlySerializedAs("trackingModeOverride")]
+        [Tooltip("이 스텝에 적용할 플레이어 추적 모드")]
+        public TrackingMode trackingMode = TrackingMode.None;
+
+        [FormerlySerializedAs("homingDurationOverride")]
+        [Tooltip("Tracking Mode가 HomingForDuration일 때 플레이어를 추적할 지속 시간(초)")]
+        [Min(0f)] public float homingDuration = 1.2f;
+
+        [FormerlySerializedAs("turnSpeedOverride")]
+        [Tooltip("Tracking Mode가 HomingForDuration일 때 초당 최대 회전 각속도(deg/sec)")]
+        [Min(0f)] public float turnSpeed = 160f;
+
         public bool IsValid => pattern != null && pattern.obstaclePrefab != null;
+        public float EffectiveDelay => Mathf.Max(0f, delay);
         public float EffectiveSpeedMultiplier => speedMultiplier > 0f ? speedMultiplier : 1f;
+        public int EffectiveCount => Mathf.Max(1, count);
+        public float EffectiveHomingDuration => Mathf.Max(0f, homingDuration);
+        public float EffectiveTurnSpeed => Mathf.Max(0f, turnSpeed);
     }
 
     [Header("웨이브 메타데이터")]

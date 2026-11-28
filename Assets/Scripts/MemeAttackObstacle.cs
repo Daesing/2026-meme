@@ -54,6 +54,14 @@ public class MemeAttackObstacle : MonoBehaviour
     private Action onAttackBeginCallback;
     private bool isAttacking;
     private bool hasHitPlayer;
+    private Transform targetPlayer;
+    private TrackingMode? trackingModeOverride;
+    private float? homingDurationOverride;
+    private float? turnSpeedOverride;
+    private TrackingMode activeTrackingMode = TrackingMode.None;
+    private float activeHomingDuration;
+    private float activeTurnSpeed;
+    private float homingElapsed;
 
     public MemePatternData SourcePattern { get; private set; }
     public MemeSpawnType SpawnType => spawnType;
@@ -67,6 +75,21 @@ public class MemeAttackObstacle : MonoBehaviour
     public void SetSourcePattern(MemePatternData pattern)
     {
         SourcePattern = pattern;
+    }
+
+    public void SetTargetPlayer(Transform playerTransform)
+    {
+        targetPlayer = playerTransform;
+    }
+
+    public void SetTrackingModeOverride(
+        TrackingMode? trackingMode,
+        float? homingDuration = null,
+        float? turnSpeed = null)
+    {
+        trackingModeOverride = trackingMode;
+        homingDurationOverride = homingDuration;
+        turnSpeedOverride = turnSpeed;
     }
 
     public void SetSpawnPosition(Vector3 position)
@@ -357,6 +380,37 @@ public class MemeAttackObstacle : MonoBehaviour
         activeScaleMultiplier = scaleMultiplier > 0f ? scaleMultiplier : 1f;
         useCustomDirection = moveDirection.sqrMagnitude > 0.0001f;
         customMoveDirection = useCustomDirection ? moveDirection.normalized : Vector2.zero;
+        activeTrackingMode = trackingModeOverride ?? (SourcePattern != null ? SourcePattern.TrackingMode : TrackingMode.None);
+        activeHomingDuration = homingDurationOverride.HasValue
+            ? Mathf.Max(0f, homingDurationOverride.Value)
+            : (SourcePattern != null ? SourcePattern.HomingDuration : 0f);
+        activeTurnSpeed = turnSpeedOverride.HasValue
+            ? Mathf.Max(0f, turnSpeedOverride.Value)
+            : (SourcePattern != null ? SourcePattern.TurnSpeed : 0f);
+        homingElapsed = 0f;
+
+        if (activeTrackingMode != TrackingMode.None)
+        {
+            EnsureTargetPlayer();
+
+            if (activeTrackingMode == TrackingMode.AimAtPlayerOnSpawn)
+            {
+                if (!useCustomDirection && TryGetDirectionToTarget(out Vector2 aimedDirection))
+                {
+                    customMoveDirection = aimedDirection;
+                    useCustomDirection = true;
+                }
+            }
+            else if (activeTrackingMode == TrackingMode.HomingForDuration)
+            {
+                if (!useCustomDirection)
+                {
+                    customMoveDirection = GetDefaultDirection(spawnType);
+                    useCustomDirection = true;
+                }
+            }
+        }
+
         onAttackBeginCallback = onAttackBegin;
         isAttacking = false;
         hasHitPlayer = false;
@@ -423,6 +477,17 @@ public class MemeAttackObstacle : MonoBehaviour
 
         if (useCustomDirection)
         {
+            if (customMoveDirection.sqrMagnitude < 0.0001f)
+            {
+                customMoveDirection = GetDefaultDirection(spawnType);
+            }
+
+            if (activeTrackingMode == TrackingMode.HomingForDuration && homingElapsed < activeHomingDuration)
+            {
+                homingElapsed += Time.deltaTime;
+                UpdateHomingDirection(pos);
+            }
+
             pos.x += customMoveDirection.x * activeMoveSpeed * Time.deltaTime;
             pos.y += customMoveDirection.y * activeMoveSpeed * Time.deltaTime;
             transform.position = pos;
@@ -469,6 +534,99 @@ public class MemeAttackObstacle : MonoBehaviour
                     Destroy(gameObject);
                 }
                 break;
+        }
+    }
+
+    private void UpdateHomingDirection(Vector3 currentPos)
+    {
+        if (activeTurnSpeed <= 0f)
+        {
+            return;
+        }
+
+        if (targetPlayer == null)
+        {
+            EnsureTargetPlayer();
+        }
+
+        if (targetPlayer == null)
+        {
+            return;
+        }
+
+        Vector2 toTarget = (Vector2)(targetPlayer.position - currentPos);
+        if (toTarget.sqrMagnitude <= 0.0001f)
+        {
+            return;
+        }
+
+        Vector2 desiredDirection = toTarget.normalized;
+        float currentAngle = Mathf.Atan2(customMoveDirection.y, customMoveDirection.x) * Mathf.Rad2Deg;
+        float targetAngle = Mathf.Atan2(desiredDirection.y, desiredDirection.x) * Mathf.Rad2Deg;
+        Quaternion currentRotation = Quaternion.Euler(0f, 0f, currentAngle);
+        Quaternion targetRotation = Quaternion.Euler(0f, 0f, targetAngle);
+        Quaternion nextRotation = Quaternion.RotateTowards(currentRotation, targetRotation, activeTurnSpeed * Time.deltaTime);
+        Vector3 rotated = nextRotation * Vector3.right;
+        if (rotated.sqrMagnitude > 0.0001f)
+        {
+            customMoveDirection = new Vector2(rotated.x, rotated.y).normalized;
+            if (spriteRenderer != null && Mathf.Abs(customMoveDirection.x) > 0.01f)
+            {
+                spriteRenderer.flipX = customMoveDirection.x < 0f;
+            }
+        }
+    }
+
+    private void EnsureTargetPlayer()
+    {
+        if (targetPlayer != null)
+        {
+            return;
+        }
+
+        PlayerBoxController playerController = FindAnyObjectByType<PlayerBoxController>();
+        if (playerController != null)
+        {
+            targetPlayer = playerController.transform;
+            return;
+        }
+
+        GameObject taggedPlayer = GameObject.FindGameObjectWithTag("Player");
+        if (taggedPlayer != null)
+        {
+            targetPlayer = taggedPlayer.transform;
+        }
+    }
+
+    private bool TryGetDirectionToTarget(out Vector2 direction)
+    {
+        if (targetPlayer != null)
+        {
+            Vector2 delta = (Vector2)(targetPlayer.position - transform.position);
+            if (delta.sqrMagnitude > 0.0001f)
+            {
+                direction = delta.normalized;
+                return true;
+            }
+        }
+
+        direction = Vector2.zero;
+        return false;
+    }
+
+    private static Vector2 GetDefaultDirection(MemeSpawnType type)
+    {
+        switch (type)
+        {
+            case MemeSpawnType.Left:
+                return Vector2.right;
+
+            case MemeSpawnType.Right:
+                return Vector2.left;
+
+            case MemeSpawnType.Center:
+            default:
+                return Vector2.down;
         }
     }
 

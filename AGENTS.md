@@ -27,7 +27,8 @@
 ### 기타 주요 폴더 (참고)
 - `Assets/Patterns/` — `MemePatternData` ScriptableObject 에셋 (`UmmPattern.asset`, `YahoPattern.asset`)
 - `Assets/Scenes/` — `Main.unity`
-- `Assets/Editor/` — 에디터 셋업 툴 (`MemeSetupTool.cs`, `ResultReportUITool.cs`)
+- `Assets/Editor/` — 에디터 셋업 툴 및 프로퍼티 드로어 (`MemeSetupTool.cs`, `ResultReportUITool.cs`, `MemeWaveStepDrawer.cs`)
+- `Assets/Scripts/Editor/` — 에디터 전용 커스텀 인스펙터 (`MemeWaveDataEditor.cs`)
 
 ---
 
@@ -42,24 +43,31 @@
   - **중요: 별도의 `PlayerHealth` 스크립트는 존재하지 않으며, 체력 시스템은 `GameManager`에 통합되어 있습니다. 별도의 체력 스크립트를 새로 만들지 마세요.**
 
 - **`MemePatternData`** (`Assets/Scripts/MemePatternData.cs`)
-  - 장애물 패턴을 정의하는 `ScriptableObject` (`CreateAssetMenu: MemeGame/Meme Pattern`)입니다.
-  - 주요 데이터: 장애물 프리팹/비주얼(`obstaclePrefab`, `overrideSprite`, `overrideMaterial`), 사운드(`attackSfx`, `soundVolume`), 이동 속도(`moveSpeed`), 경고 설정(`warningStyle` [`WarningStyle`: `Exclamation` / `Trajectory` / `Both`], `trajectoryThickness`, `trajectoryColor`, `blinkCount`), 스폰 설정(`spawnWeight`, `allowLeft`, `allowRight`, `allowCenter`, `useCustomPosition`, `customObstacleSpawnPos`, `customWarningSpawnPos`), 성적표 정보(`memeTitle`, `failComment`).
+  - 장애물 본체 스펙과 효과음을 정의하는 `ScriptableObject` (`CreateAssetMenu: MemeGame/Meme Pattern`)입니다.
+  - 인스펙터 노출 데이터: 장애물 프리팹/비주얼/스케일(`obstaclePrefab`, `overrideSprite`, `overrideMaterial`, `projectileScaleMultiplier`), 기본 이동 속도(`moveSpeed`), 경고 설정(`warningStyle` [`WarningStyle`: `Exclamation` / `Trajectory` / `Both`], `warningDuration` [0 이하이면 스포너/프리팹 기본값 사용], `trajectoryThickness`, `trajectoryColor`, `blinkCount`), 출력 시 효과음(`warningSfx`, `warningSoundVolume` [미지정 시 `AudioManager` 기본 경고 SFX 폴백], `attackSfx`, `soundVolume`), 성적표 정보(`memeTitle`, `failComment`).
+  - `Waves`(`WaveStep`)로 이관된 스폰 위치/가중치(`spawnWeight`, `allowLeft`, `allowRight`, `allowCenter`, `useCustomPosition`, `customObstacleSpawnPos`, `customWarningSpawnPos`), 출력 개수/포메이션(`formation`, `projectileCount`, `dualHeightSeparation`, `fanTotalAngle`, `burstInterval`), 추적 설정(`trackingMode`, `homingDuration`, `turnSpeed`)은 기존 직렬화 데이터와 단품 폴백 호환을 유지한 채 `[HideInInspector]`로 숨김 처리되어 있습니다.
 
 - **`MemeWaveData`** (`Assets/Scripts/MemeWaveData.cs`)
   - 기존 단품 `MemePatternData` 에셋을 조합해 '세트 코스요리' 형태의 웨이브를 정의하는 `ScriptableObject` (`CreateAssetMenu: MemeGame/Meme Wave Data`)입니다.
   - 메타데이터: `waveName`, `minUnlockScore`(점수 해금 조건), `weight`(가중치), `postWaveDelay`(코스 종료 후 휴식 시간).
   - 테마 BGM 설정: `waveBgm`(`WaveBgm`, 웨이브 시작 시 전환할 테마 BGM, 미지정 시 현재 BGM 유지), `restoreMainBgmOnEnd`(`RestoreMainBgmOnEnd`, 웨이브 종료 후 기본 `mainBgm` 복귀 여부).
-  - 출격 단계(`List<WaveStep> steps`): `pattern`, `delayFromWaveStart`(0이면 즉시 동시 출격), `overrideSpawnSide` + `spawnSideOverride`(`Left`/`Right`/`Top`/`RandomHorizontal`), `overrideNormalizedHeight` + `normalizedHeight`(0.0~1.0 정규화 Y 높이), `speedMultiplier`(코스 연출용 개별 속도 배율).
+  - 출격 단계(`List<WaveStep> steps`): 불필요한 `Override ~` 체크박스를 제거하고 4개 카테고리 `[Header]` + `[Space(4)]` 아래에 직접 값을 설정하는 구조입니다. 기존 웨이브 에셋 직렬화 값이 유실되지 않도록 변경된 필드명에는 `[FormerlySerializedAs]`가 적용되어 있습니다.
+    1. `1. 기본 패턴 및 타이밍`: `pattern`(`Pattern`), `delay`(`Delay`, `[FormerlySerializedAs("delayFromWaveStart")]`), `speedMultiplier`(`Speed Multiplier`)
+    2. `2. 스폰 위치 (Spawn)`: `spawnSide`(`Spawn Side`, `[FormerlySerializedAs("spawnSideOverride")]`), `useRandomHeight`(`Use Random Height`), `height`(`Height (0~1)`, `[FormerlySerializedAs("normalizedHeight")]`)
+    3. `3. 개수 및 포메이션 (Formation)`: `count`(`Count`, 기본값 1, `[FormerlySerializedAs("projectileCountOverride")]`), `formation`(`Formation`, `[FormerlySerializedAs("formationOverride")]`)
+    4. `4. 플레이어 추적 (Tracking)`: `trackingMode`(`Tracking Mode`, 기본값 `TrackingMode.None`, `[FormerlySerializedAs("trackingModeOverride")]`), `homingDuration`(`Homing Duration`, 기본값 1.2f, `[FormerlySerializedAs("homingDurationOverride")]`), `turnSpeed`(`Turn Speed`, 기본값 160f, `[FormerlySerializedAs("turnSpeedOverride")]`)
+  - 커스텀 인스펙터(`Assets/Scripts/Editor/MemeWaveDataEditor.cs`): `MemeWaveData` 전용 `[CustomEditor]`로 `steps` 리스트를 Unity 기본 `ReorderableList`의 파란색 포커스/선택 하이라이트 박스 없이 깔끔한 일반 패널(`helpBox`)과 구분선으로 직접 렌더링합니다. 각 스텝 헤더에 `Step N - [연결된 Pattern 이름]` 형식의 `Foldout` 제목, 순서 이동(`▲`/`▼`), `+ 스텝 추가` / `삭제` 버튼을 제공하며, `useRandomHeight` 체크 시 `height`를, `trackingMode != HomingForDuration`일 때 `homingDuration`/`turnSpeed`를 비활성화 표시합니다. (`Assets/Editor/MemeWaveStepDrawer.cs`도 동일한 직접 설정 필드 구조와 동기화되어 있습니다.)
 
 - **`MemeAttackSpawner`** (`Assets/Scripts/MemeAttackSpawner.cs`)
-  - **웨이브 모드(`waves`) 및 단품 폴백(`patterns`)**: `waves`에 유효한 `MemeWaveData`가 1개 이상 등록되어 있으면 웨이브 모드로 동작하며, 비어 있으면 기존 `patterns` 단품 모드(`MemeOrderMode`: `ShuffleBag` / `Sequential` / `WeightedRandom`)로 자동 폴백합니다.
-  - 웨이브 모드에서는 `GameManager.Instance.Score`를 기준으로 `minUnlockScore <= 현재점수`를 만족하는 웨이브들로 가중치 반영 셔플백을 구성해 순환 실행하며(직전 웨이브 연속 출현 방지 및 해금 시 즉시 편입), 각 `WaveStep`의 `delayFromWaveStart`·방향/높이 오버라이드·`speedMultiplier`를 적용해 동시/순차 출격합니다. 또한 웨이브 시작 시 `WaveBgm`이 지정되어 있으면 `AudioManager.Instance.PlayBgm`으로 페이드 전환하고, `RestoreMainBgmOnEnd`가 활성화되어 있으면 웨이브 종료 시 `AudioManager.Instance.RestoreMainBgm`으로 복귀합니다.
+  - **웨이브 전용 모드(`waves`) 및 단품 폴백(`patterns`)**: `waves`에 유효한 `MemeWaveData`가 1개 이상 등록되어 있으면 `patterns`를 혼합하지 않고 `waves` 전용 모드로만 동작하며, 비어 있으면 기존 `patterns` 단품 모드(`MemeOrderMode`: `ShuffleBag` / `Sequential` / `WeightedRandom`)로 자동 폴백합니다.
+  - **통합 스폰 파이프라인(`ExecuteWaveStep` → `PlayMemeAttackSequence`)**: 웨이브 모드에서는 `GameManager.Instance.Score`를 기준으로 `minUnlockScore <= 현재점수`를 만족하는 웨이브들로 가중치 반영 셔플백을 구성해 순환 실행하며(직전 웨이브 연속 출현 방지 및 해금 시 즉시 편입), 각 `WaveStep`은 `ExecuteWaveStep`에서 오버라이드 플래그 검사 없이 스텝에 직접 설정된 스폰 방향(`spawnSide`), 높이(`useRandomHeight` 또는 `height`), 발사 개수(`count`), 포메이션(`formation`), 추적 모드(`trackingMode`, `homingDuration`, `turnSpeed`)와 속도 배율(`step.EffectiveSpeedMultiplier * GetDifficultySpeedMultiplier()`)을 그대로 반영한 뒤 단품 패턴과 동일한 `PlayMemeAttackSequence` 파이프라인을 재사용합니다. 스폰 시 `MemePatternData`의 경고 SFX(`warningSfx`, 미지정 시 기본 경고 SFX 폴백)와 발사 SFX(`attackSfx`)가 정상 재생됩니다. 또한 웨이브 시작 시 `WaveBgm`이 지정되어 있으면 `AudioManager.Instance.PlayBgm`으로 페이드 전환하고, `RestoreMainBgmOnEnd`가 활성화되어 있으면 웨이브 종료 시 `AudioManager.Instance.RestoreMainBgm`으로 복귀합니다.
   - **점수 기반 난이도 상승(`Score Difficulty Scaling`)**: 점수가 `maxDifficultyScore`에 가까워질수록 `postWaveDelay`가 점진적으로 단축(`minPostWaveDelayScale` 및 `minPostWaveDelay` 하한선 적용)되고, 장애물 이동 속도 배율이 최대 `maxDifficultySpeedMultiplier`(기본 1.6배)까지 상승합니다.
   - 공격 전 `WarningStyle`에 따라 점멸 경고 연출(기본 3회 점멸, `blinkCount` 적용)을 수행하며 `WarningTrajectory`(`WarningTrajectory.prefab`)와 `WarningMark`(`WarningMark.prefab` 또는 런타임 TMP 경고 텍스트)를 스텝별로 안전하게 제어하고, `StopSpawning()`으로 게임 오버 시 모든 활성 스텝 코루틴과 경고를 정리합니다.
 
 - **`MemeAttackObstacle`** (`Assets/Scripts/MemeAttackObstacle.cs`)
   - `MemeSpawnType`(`Left`, `Right`, `Center`)에 따라 장애물 이동(좌/우 수평 대시, 중앙 하강 및 스케일 확대)과 화면 이탈 시 자동 파괴를 처리합니다.
-  - 원본 `MemePatternData` 참조(`SourcePattern`)를 보유하여 피격 시 탈락 주범 정보를 전달합니다.
+  - `MemePatternData.TrackingMode`에 따른 추적 이동을 지원합니다(`None`: 기존 직선 이동, `AimAtPlayerOnSpawn`: 스폰/조준 시점의 플레이어 위치를 향한 정규화 벡터로 직선 발사 및 `Trajectory` 경고선 각도 동기화, `HomingForDuration`: 발사 후 `homingDuration` 동안 `Quaternion.RotateTowards`로 초당 최대 `turnSpeed`(deg/sec) 한도 내에서 플레이어 방향으로 회전 추적 후 마지막 진행 방향으로 직진하여 화면 밖 이탈·파괴).
+  - 원본 `MemePatternData` 참조(`SourcePattern`)를 보유하여 피격 시 탈락 주범 정보를 전달하며, `SetTargetPlayer(Transform)`로 스포너로부터 플레이어 `Transform`을 주입받습니다.
   - 스포너에서 속도 배율(`speedMultiplier`)과 좌표를 깔끔하게 전달할 수 있도록 `Initialize(..., float baseMoveSpeed, float speedMultiplier, ...)` 오버로드 및 `SetSpawnPosition`, `SetSpawnCoordinates`, `ApplySpeedMultiplier` 보조 메서드를 제공합니다.
   - `SpriteRenderer`, `BoxCollider2D`(Trigger), `Rigidbody2D`(Kinematic)를 요구하며, 플레이어 충돌 감지 시 정적 이벤트 `OnPlayerHit` 및 `UnityEvent`를 발행합니다.
 
@@ -77,7 +85,7 @@
 - **`CameraFollow2D`** (`Assets/Scripts/CameraFollow2D.cs`): Orthographic 2D 카메라가 `target`을 지정된 `offset`으로 추적하도록 처리합니다.
 
 ### 이벤트 및 데이터 흐름 요약
-1. `MemeAttackSpawner` → (`waves` 등록 시) 점수 해금 조건(`minUnlockScore`) 기반 `MemeWaveData` 셔플백 선택 → 각 `WaveStep` 타이밍(`delayFromWaveStart`)·방향/정규화 높이 오버라이드·점수 난이도 속도 배율 적용 → 경고 연출(`WarningTrajectory` / `WarningMark`) → `MemeAttackObstacle` 스폰 및 `SourcePattern` 주입 (`waves` 미등록 시 기존 `patterns` 단품 모드로 폴백)
+1. `MemeAttackSpawner` → (`waves` 등록 시) 점수 해금 조건(`minUnlockScore`) 기반 `MemeWaveData` 셔플백 선택 → 각 `WaveStep`의 타이밍(`delay`)·스폰 방향(`spawnSide`)·높이(`useRandomHeight`/`height`)·개수/포메이션(`count`/`formation`)·추적(`trackingMode`)·점수 난이도 속도 배율 직접 적용 → 경고 연출(`WarningTrajectory` / `WarningMark`) → `MemeAttackObstacle` 스폰 및 `SourcePattern` 주입 (`waves` 미등록 시 기존 `patterns` 단품 모드로 폴백)
 2. `MemeAttackObstacle` 플레이어 충돌 감지 → `MemeAttackObstacle.OnPlayerHit` 발행
 3. `GameManager` 수신 → HP 차감 및 `AudioManager.PlayHitSFX()`
    - 생존 시: `HitFeelController.PlayHitFeedback()` 호출

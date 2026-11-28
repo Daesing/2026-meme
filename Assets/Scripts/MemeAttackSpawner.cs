@@ -102,6 +102,7 @@ public class MemeAttackSpawner : MonoBehaviour
     private int lastSpawnedIndex = -1;
     private int lastSpawnedWaveIndex = -1;
     private float lastWarningSfxTime = -999f;
+    private Transform cachedPlayerTransform;
 
 #if UNITY_EDITOR
     private void Reset()
@@ -332,7 +333,7 @@ public class MemeAttackSpawner : MonoBehaviour
             AudioManager.Instance.PlayBgm(wave.WaveBgm);
         }
 
-        sortedSteps.Sort((a, b) => Mathf.Max(0f, a.delayFromWaveStart).CompareTo(Mathf.Max(0f, b.delayFromWaveStart)));
+        sortedSteps.Sort((a, b) => a.EffectiveDelay.CompareTo(b.EffectiveDelay));
 
         int pendingSteps = sortedSteps.Count;
         float waveElapsed = 0f;
@@ -340,7 +341,7 @@ public class MemeAttackSpawner : MonoBehaviour
         for (int i = 0; i < sortedSteps.Count; i++)
         {
             MemeWaveData.WaveStep step = sortedSteps[i];
-            float targetDelay = Mathf.Max(0f, step.delayFromWaveStart);
+            float targetDelay = step.EffectiveDelay;
             float waitTime = targetDelay - waveElapsed;
             if (waitTime > 0f)
             {
@@ -349,8 +350,10 @@ public class MemeAttackSpawner : MonoBehaviour
             }
 
             Coroutine stepRoutine = null;
-            stepRoutine = StartCoroutine(RunWaveStepRoutine(step, () =>
+            bool stepCompleted = false;
+            stepRoutine = StartCoroutine(ExecuteWaveStep(step, () =>
             {
+                stepCompleted = true;
                 pendingSteps--;
                 if (stepRoutine != null)
                 {
@@ -358,7 +361,7 @@ public class MemeAttackSpawner : MonoBehaviour
                 }
             }));
 
-            if (stepRoutine != null)
+            if (stepRoutine != null && !stepCompleted)
             {
                 activeStepCoroutines.Add(stepRoutine);
             }
@@ -375,24 +378,29 @@ public class MemeAttackSpawner : MonoBehaviour
         }
     }
 
-    private IEnumerator RunWaveStepRoutine(MemeWaveData.WaveStep step, System.Action onCompleted)
+    private IEnumerator ExecuteWaveStep(MemeWaveData.WaveStep step, System.Action onCompleted)
     {
         if (step != null && step.IsValid)
         {
             MemePatternData pattern = step.pattern;
             MemeSpawnType spawnType = ResolveWaveStepSpawnType(step, pattern);
-            float? overrideY = step.overrideNormalizedHeight
-                ? ResolveNormalizedHeightY(step.normalizedHeight)
-                : (float?)null;
+            float? overrideY = step.useRandomHeight
+                ? (float?)null
+                : ResolveNormalizedHeightY(step.height);
             float finalSpeedMultiplier = step.EffectiveSpeedMultiplier * GetDifficultySpeedMultiplier();
 
             yield return PlayMemeAttackSequence(
                 pattern,
                 spawnType,
-                overrideSide: step.overrideSpawnSide,
+                overrideSide: true,
                 overrideY: overrideY,
                 speedMultiplier: finalSpeedMultiplier,
-                clearAllWarningsOnStart: false);
+                clearAllWarningsOnStart: false,
+                trackingModeOverride: step.trackingMode,
+                projectileCountOverride: step.EffectiveCount,
+                formationOverride: step.formation,
+                homingDurationOverride: step.EffectiveHomingDuration,
+                turnSpeedOverride: step.EffectiveTurnSpeed);
         }
 
         onCompleted?.Invoke();
@@ -404,26 +412,47 @@ public class MemeAttackSpawner : MonoBehaviour
         bool overrideSide = false,
         float? overrideY = null,
         float speedMultiplier = 1f,
-        bool clearAllWarningsOnStart = true)
+        bool clearAllWarningsOnStart = true,
+        TrackingMode? trackingModeOverride = null,
+        int? projectileCountOverride = null,
+        MemeFormationType? formationOverride = null,
+        float? homingDurationOverride = null,
+        float? turnSpeedOverride = null)
     {
+        TrackingMode effectiveTrackingMode = trackingModeOverride ?? pattern.TrackingMode;
+        int effectiveProjectileCount = projectileCountOverride.HasValue
+            ? Mathf.Max(1, projectileCountOverride.Value)
+            : pattern.ProjectileCount;
+        MemeFormationType effectiveFormation = formationOverride ?? pattern.Formation;
+
         List<SpawnShot> shots = clearAllWarningsOnStart ? shotPlanBuffer : new List<SpawnShot>();
-        BuildShotPlan(pattern, spawnType, shots, overrideSide, overrideY);
+        BuildShotPlan(
+            pattern,
+            spawnType,
+            shots,
+            overrideSide,
+            overrideY,
+            effectiveTrackingMode,
+            effectiveProjectileCount,
+            effectiveFormation);
         if (shots.Count == 0)
         {
             yield break;
         }
 
-        float effectiveWarningDuration = GetEffectiveWarningDuration(pattern.obstaclePrefab);
+        float effectiveWarningDuration = GetEffectiveWarningDuration(pattern);
+        bool hasTrajectoryWarning = effectiveWarningDuration > 0f
+            && (pattern.warningStyle == WarningStyle.Trajectory || pattern.warningStyle == WarningStyle.Both);
         if (effectiveWarningDuration > 0f)
         {
             yield return ShowWarningRoutine(pattern, shots, effectiveWarningDuration, clearAllWarningsOnStart);
         }
 
-        bool isSingleBurst = pattern.Formation == MemeFormationType.Single && pattern.BurstInterval > 0f;
+        bool isSingleBurst = effectiveFormation == MemeFormationType.Single && pattern.BurstInterval > 0f;
         if (isSingleBurst)
         {
             SpawnShot baseShot = shots[0];
-            int count = pattern.ProjectileCount;
+            int count = effectiveProjectileCount;
             float interval = pattern.BurstInterval;
 
             for (int i = 0; i < count; i++)
@@ -434,7 +463,19 @@ public class MemeAttackSpawner : MonoBehaviour
                     shot.SpawnPos = ApplyBurstOffset(baseShot.SpawnPos, baseShot.SpawnType);
                 }
 
-                SpawnObstacleShot(pattern, shot, playSfx: true, speedMultiplier: speedMultiplier);
+                if (effectiveTrackingMode == TrackingMode.AimAtPlayerOnSpawn && (i > 0 || !hasTrajectoryWarning))
+                {
+                    ApplyAimAtPlayerDirection(ref shot);
+                }
+
+                SpawnObstacleShot(
+                    pattern,
+                    shot,
+                    playSfx: true,
+                    speedMultiplier: speedMultiplier,
+                    trackingModeOverride: trackingModeOverride,
+                    homingDurationOverride: homingDurationOverride,
+                    turnSpeedOverride: turnSpeedOverride);
 
                 if (i < count - 1)
                 {
@@ -445,13 +486,25 @@ public class MemeAttackSpawner : MonoBehaviour
             yield break;
         }
 
-        bool isStaggeredFan = pattern.Formation == MemeFormationType.FanSpread && pattern.BurstInterval > 0f;
+        bool isStaggeredFan = effectiveFormation == MemeFormationType.FanSpread && pattern.BurstInterval > 0f;
         if (isStaggeredFan)
         {
+            if (effectiveTrackingMode == TrackingMode.AimAtPlayerOnSpawn && !hasTrajectoryWarning)
+            {
+                RefreshFanSpreadAimDirections(pattern, shots);
+            }
+
             float interval = pattern.BurstInterval;
             for (int i = 0; i < shots.Count; i++)
             {
-                SpawnObstacleShot(pattern, shots[i], playSfx: true, speedMultiplier: speedMultiplier);
+                SpawnObstacleShot(
+                    pattern,
+                    shots[i],
+                    playSfx: true,
+                    speedMultiplier: speedMultiplier,
+                    trackingModeOverride: trackingModeOverride,
+                    homingDurationOverride: homingDurationOverride,
+                    turnSpeedOverride: turnSpeedOverride);
 
                 if (i < shots.Count - 1)
                 {
@@ -462,9 +515,31 @@ public class MemeAttackSpawner : MonoBehaviour
             yield break;
         }
 
+        if (effectiveFormation == MemeFormationType.FanSpread
+            && effectiveTrackingMode == TrackingMode.AimAtPlayerOnSpawn
+            && !hasTrajectoryWarning)
+        {
+            RefreshFanSpreadAimDirections(pattern, shots);
+        }
+
         for (int i = 0; i < shots.Count; i++)
         {
-            SpawnObstacleShot(pattern, shots[i], playSfx: i == 0, speedMultiplier: speedMultiplier);
+            SpawnShot shot = shots[i];
+            if (effectiveTrackingMode == TrackingMode.AimAtPlayerOnSpawn
+                && !hasTrajectoryWarning
+                && effectiveFormation != MemeFormationType.FanSpread)
+            {
+                ApplyAimAtPlayerDirection(ref shot);
+            }
+
+            SpawnObstacleShot(
+                pattern,
+                shot,
+                playSfx: i == 0,
+                speedMultiplier: speedMultiplier,
+                trackingModeOverride: trackingModeOverride,
+                homingDurationOverride: homingDurationOverride,
+                turnSpeedOverride: turnSpeedOverride);
         }
     }
 
@@ -473,7 +548,10 @@ public class MemeAttackSpawner : MonoBehaviour
         MemeSpawnType spawnType,
         List<SpawnShot> results,
         bool overrideSide = false,
-        float? overrideY = null)
+        float? overrideY = null,
+        TrackingMode? trackingModeOverride = null,
+        int? projectileCountOverride = null,
+        MemeFormationType? formationOverride = null)
     {
         results.Clear();
         if (pattern == null || pattern.obstaclePrefab == null)
@@ -481,7 +559,13 @@ public class MemeAttackSpawner : MonoBehaviour
             return;
         }
 
-        switch (pattern.Formation)
+        TrackingMode effectiveTrackingMode = trackingModeOverride ?? pattern.TrackingMode;
+        int effectiveProjectileCount = projectileCountOverride.HasValue
+            ? Mathf.Max(1, projectileCountOverride.Value)
+            : pattern.ProjectileCount;
+        MemeFormationType effectiveFormation = formationOverride ?? pattern.Formation;
+
+        switch (effectiveFormation)
         {
             case MemeFormationType.DualOpposite:
                 BuildDualOppositePlan(pattern, results, overrideY);
@@ -492,23 +576,48 @@ public class MemeAttackSpawner : MonoBehaviour
                 break;
 
             case MemeFormationType.FanSpread:
-                BuildFanSpreadPlan(pattern, spawnType, results, overrideSide, overrideY);
+                BuildFanSpreadPlan(pattern, spawnType, results, overrideSide, overrideY, effectiveTrackingMode, effectiveProjectileCount);
                 break;
 
             case MemeFormationType.Single:
             default:
             {
                 ResolvePositions(pattern, spawnType, out Vector3 spawnPos, out Vector3 warningPos, overrideSide, overrideY);
-                results.Add(new SpawnShot
+                int plannedCount = pattern.BurstInterval > 0f ? 1 : effectiveProjectileCount;
+                for (int i = 0; i < plannedCount; i++)
                 {
-                    SpawnType = spawnType,
-                    SpawnPos = spawnPos,
-                    WarningPos = warningPos,
-                    MoveDirection = Vector2.zero,
-                    UseCustomDirection = false,
-                    ShowExclamation = true
-                });
+                    Vector3 shotSpawnPos = spawnPos;
+                    Vector3 shotWarningPos = warningPos;
+                    bool showExclamation = i == 0;
+
+                    if (i > 0 && !pattern.useCustomPosition && !overrideY.HasValue)
+                    {
+                        shotSpawnPos = ApplyBurstOffset(spawnPos, spawnType);
+                        shotWarningPos = ResolveWarningPositionForSpawn(shotSpawnPos, spawnType);
+                        showExclamation = true;
+                    }
+
+                    results.Add(new SpawnShot
+                    {
+                        SpawnType = spawnType,
+                        SpawnPos = shotSpawnPos,
+                        WarningPos = shotWarningPos,
+                        MoveDirection = Vector2.zero,
+                        UseCustomDirection = false,
+                        ShowExclamation = showExclamation
+                    });
+                }
                 break;
+            }
+        }
+
+        if (effectiveTrackingMode == TrackingMode.AimAtPlayerOnSpawn && effectiveFormation != MemeFormationType.FanSpread)
+        {
+            for (int i = 0; i < results.Count; i++)
+            {
+                SpawnShot shot = results[i];
+                ApplyAimAtPlayerDirection(ref shot);
+                results[i] = shot;
             }
         }
     }
@@ -578,13 +687,23 @@ public class MemeAttackSpawner : MonoBehaviour
         MemeSpawnType spawnType,
         List<SpawnShot> results,
         bool overrideSide = false,
-        float? overrideY = null)
+        float? overrideY = null,
+        TrackingMode? trackingModeOverride = null,
+        int? projectileCountOverride = null)
     {
         ResolvePositions(pattern, spawnType, out Vector3 spawnPos, out Vector3 warningPos, overrideSide, overrideY);
 
+        TrackingMode effectiveTrackingMode = trackingModeOverride ?? pattern.TrackingMode;
         Vector2 baseDirection = GetBaseDirection(spawnType);
+        if (effectiveTrackingMode == TrackingMode.AimAtPlayerOnSpawn
+            && TryGetAimDirectionToPlayer(spawnPos, out Vector2 aimedDirection))
+        {
+            baseDirection = aimedDirection;
+        }
         float baseAngleDeg = Mathf.Atan2(baseDirection.y, baseDirection.x) * Mathf.Rad2Deg;
-        int count = pattern.ProjectileCount;
+        int count = projectileCountOverride.HasValue
+            ? Mathf.Max(1, projectileCountOverride.Value)
+            : pattern.ProjectileCount;
         float halfFanAngle = pattern.FanTotalAngle * 0.5f;
 
         for (int i = 0; i < count; i++)
@@ -604,6 +723,52 @@ public class MemeAttackSpawner : MonoBehaviour
                 UseCustomDirection = true,
                 ShowExclamation = i == 0
             });
+        }
+    }
+
+    private void RefreshFanSpreadAimDirections(MemePatternData pattern, List<SpawnShot> shots)
+    {
+        if (pattern == null || shots == null || shots.Count == 0)
+        {
+            return;
+        }
+
+        Vector3 originPos = shots[0].SpawnPos;
+        if (!TryGetAimDirectionToPlayer(originPos, out Vector2 aimedDirection))
+        {
+            return;
+        }
+
+        float baseAngleDeg = Mathf.Atan2(aimedDirection.y, aimedDirection.x) * Mathf.Rad2Deg;
+        int count = shots.Count;
+        float halfFanAngle = pattern.FanTotalAngle * 0.5f;
+
+        for (int i = 0; i < count; i++)
+        {
+            float angleOffset = count == 1
+                ? 0f
+                : Mathf.Lerp(-halfFanAngle, halfFanAngle, (float)i / (count - 1));
+            float angleRad = (baseAngleDeg + angleOffset) * Mathf.Deg2Rad;
+            SpawnShot shot = shots[i];
+            shot.MoveDirection = new Vector2(Mathf.Cos(angleRad), Mathf.Sin(angleRad));
+            shot.UseCustomDirection = true;
+            shots[i] = shot;
+        }
+    }
+
+    private Vector3 ResolveWarningPositionForSpawn(Vector3 spawnPos, MemeSpawnType spawnType)
+    {
+        switch (spawnType)
+        {
+            case MemeSpawnType.Left:
+                return new Vector3(leftWarningX, spawnPos.y + warningOffsetY, 0f);
+
+            case MemeSpawnType.Right:
+                return new Vector3(rightWarningX, spawnPos.y + warningOffsetY, 0f);
+
+            case MemeSpawnType.Center:
+            default:
+                return new Vector3(spawnPos.x, spawnPos.y + warningOffsetY, 0f);
         }
     }
 
@@ -680,10 +845,19 @@ public class MemeAttackSpawner : MonoBehaviour
         return new Vector3(basePos.x, clampedY, basePos.z);
     }
 
-    private void SpawnObstacleShot(MemePatternData pattern, SpawnShot shot, bool playSfx, float speedMultiplier = 1f)
+    private void SpawnObstacleShot(
+        MemePatternData pattern,
+        SpawnShot shot,
+        bool playSfx,
+        float speedMultiplier = 1f,
+        TrackingMode? trackingModeOverride = null,
+        float? homingDurationOverride = null,
+        float? turnSpeedOverride = null)
     {
         MemeAttackObstacle instance = Instantiate(pattern.obstaclePrefab, shot.SpawnPos, Quaternion.identity);
         instance.SetSourcePattern(pattern);
+        instance.SetTargetPlayer(ResolvePlayerTransform());
+        instance.SetTrackingModeOverride(trackingModeOverride, homingDurationOverride, turnSpeedOverride);
         instance.ApplyVisualOverride(pattern.overrideSprite, pattern.overrideMaterial);
 
         AudioClip attackSfx = pattern.attackSfx;
@@ -703,13 +877,69 @@ public class MemeAttackSpawner : MonoBehaviour
         );
     }
 
-    private float GetEffectiveWarningDuration(MemeAttackObstacle obstaclePrefab)
+    private Transform ResolvePlayerTransform()
     {
+        if (cachedPlayerTransform != null)
+        {
+            return cachedPlayerTransform;
+        }
+
+        PlayerBoxController playerController = FindAnyObjectByType<PlayerBoxController>();
+        if (playerController != null)
+        {
+            cachedPlayerTransform = playerController.transform;
+            return cachedPlayerTransform;
+        }
+
+        GameObject taggedPlayer = GameObject.FindGameObjectWithTag("Player");
+        if (taggedPlayer != null)
+        {
+            cachedPlayerTransform = taggedPlayer.transform;
+            return cachedPlayerTransform;
+        }
+
+        return null;
+    }
+
+    private bool TryGetAimDirectionToPlayer(Vector3 originPos, out Vector2 direction)
+    {
+        Transform playerTransform = ResolvePlayerTransform();
+        if (playerTransform != null)
+        {
+            Vector2 delta = (Vector2)(playerTransform.position - originPos);
+            if (delta.sqrMagnitude > 0.0001f)
+            {
+                direction = delta.normalized;
+                return true;
+            }
+        }
+
+        direction = Vector2.zero;
+        return false;
+    }
+
+    private void ApplyAimAtPlayerDirection(ref SpawnShot shot)
+    {
+        if (TryGetAimDirectionToPlayer(shot.SpawnPos, out Vector2 aimedDirection))
+        {
+            shot.MoveDirection = aimedDirection;
+            shot.UseCustomDirection = true;
+        }
+    }
+
+    private float GetEffectiveWarningDuration(MemePatternData pattern)
+    {
+        if (pattern != null && pattern.warningDuration > 0f)
+        {
+            return pattern.warningDuration;
+        }
+
         if (warningDuration > 0f)
         {
             return warningDuration;
         }
 
+        MemeAttackObstacle obstaclePrefab = pattern != null ? pattern.obstaclePrefab : null;
         if (obstaclePrefab != null && obstaclePrefab.WarningDuration > 0f)
         {
             return obstaclePrefab.WarningDuration;
@@ -732,7 +962,14 @@ public class MemeAttackSpawner : MonoBehaviour
         if (!Mathf.Approximately(lastWarningSfxTime, Time.time))
         {
             lastWarningSfxTime = Time.time;
-            AudioManager.Instance?.PlayWarningSFX();
+            if (pattern != null && pattern.warningSfx != null)
+            {
+                AudioManager.Instance?.PlaySFX(pattern.warningSfx, pattern.warningSoundVolume);
+            }
+            else
+            {
+                AudioManager.Instance?.PlayWarningSFX();
+            }
         }
 
         WarningStyle warningStyle = pattern != null ? pattern.warningStyle : WarningStyle.Trajectory;
@@ -1507,12 +1744,12 @@ public class MemeAttackSpawner : MonoBehaviour
 
     private MemeSpawnType ResolveWaveStepSpawnType(MemeWaveData.WaveStep step, MemePatternData pattern)
     {
-        if (step == null || !step.overrideSpawnSide)
+        if (step == null)
         {
             return PickSpawnType(pattern);
         }
 
-        switch (step.spawnSideOverride)
+        switch (step.spawnSide)
         {
             case SpawnSideOverride.Left:
                 return MemeSpawnType.Left;
