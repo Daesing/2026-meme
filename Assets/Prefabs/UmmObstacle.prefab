@@ -120,7 +120,7 @@ Rigidbody2D:
     m_Bits: 0
   m_Interpolate: 0
   m_SleepingMode: 1
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
   m_Constraints: 0
 --- !u!60 &6206014606930769952
 PolygonCollider2D:
@@ -195,15 +195,7 @@ MonoBehaviour:
   spriteRenderer: {fileID: 8262317362795991111}
   obstacleCollider: {fileID: 6206014606930769952}
   warningText: {fileID: 0}
-  warningDuration: 0.6
-  warningBlinkCount: 3
-  horizontalDashSpeed: 18
-  horizontalScale: 0.85
   offScreenLimitX: 15
-  centerDownSpeed: 9
-  centerStartScale: 0.35
-  centerMaxScale: 1.65
-  centerScaleGrowSpeed: 1.4
   offScreenMinY: -10
   onAttackStart:
     m_PersistentCalls:

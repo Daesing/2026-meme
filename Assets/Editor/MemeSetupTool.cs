@@ -18,7 +18,6 @@ public static class MemeSetupTool
     private const float TargetPixelsPerUnit = 400f;
     private const float HitboxScale = 0.75f;
     private const float WarningDuration = 0.6f;
-    private const int WarningBlinkCount = 3;
     private const float WarningFontSize = 26f;
 
     [MenuItem("Tools/Meme Game/Setup Meme Attack")]
@@ -277,8 +276,6 @@ public static class MemeSetupTool
             serializedObstacle.FindProperty("spriteRenderer").objectReferenceValue = sr;
             serializedObstacle.FindProperty("obstacleCollider").objectReferenceValue = boxCollider;
             serializedObstacle.FindProperty("warningText").objectReferenceValue = warningText;
-            serializedObstacle.FindProperty("warningDuration").floatValue = WarningDuration;
-            serializedObstacle.FindProperty("warningBlinkCount").intValue = WarningBlinkCount;
             serializedObstacle.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject savedPrefab = PrefabUtility.SaveAsPrefabAsset(root, DefaultPrefabPath);

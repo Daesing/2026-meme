@@ -16,25 +16,39 @@ MonoBehaviour:
   minUnlockScore: 0
   weight: 1
   postWaveDelay: 1.2
+  waveBgm: {fileID: 0}
+  restoreMainBgmOnEnd: 0
   steps:
   - pattern: {fileID: 11400000, guid: ca2f31d5fd91172449b64780bf97d55e, type: 2}
-    delayFromWaveStart: 0
-    overrideSpawnSide: 1
-    spawnSideOverride: 0
-    overrideNormalizedHeight: 0
-    normalizedHeight: 0
+    delay: 0
     speedMultiplier: 1
+    spawnSide: 3
+    useRandomHeight: 1
+    height: 0
+    count: 1
+    formation: 0
+    trackingMode: 1
+    homingDuration: 1.2
+    turnSpeed: 160
   - pattern: {fileID: 11400000, guid: 177a9ee24f99a7e47ac383579b7ac20c, type: 2}
-    delayFromWaveStart: 2
-    overrideSpawnSide: 1
-    spawnSideOverride: 1
-    overrideNormalizedHeight: 0
-    normalizedHeight: 0
+    delay: 2
     speedMultiplier: 1
+    spawnSide: 1
+    useRandomHeight: 0
+    height: 0
+    count: 1
+    formation: 0
+    trackingMode: 2
+    homingDuration: 0.5
+    turnSpeed: 160
   - pattern: {fileID: 11400000, guid: 2df6fd623dca92a44aea6e7d6bee0862, type: 2}
-    delayFromWaveStart: 4
-    overrideSpawnSide: 1
-    spawnSideOverride: 2
-    overrideNormalizedHeight: 1
-    normalizedHeight: 0
+    delay: 4
     speedMultiplier: 1
+    spawnSide: 2
+    useRandomHeight: 0
+    height: 0
+    count: 3
+    formation: 3
+    trackingMode: 0
+    homingDuration: 1.2
+    turnSpeed: 160

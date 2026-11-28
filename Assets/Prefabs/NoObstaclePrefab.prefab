@@ -120,7 +120,7 @@ Rigidbody2D:
     m_Bits: 0
   m_Interpolate: 0
   m_SleepingMode: 1
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
   m_Constraints: 0
 --- !u!70 &7070503351924209081
 CapsuleCollider2D:
@@ -174,15 +174,7 @@ MonoBehaviour:
   spriteRenderer: {fileID: 3017657465923944773}
   obstacleCollider: {fileID: 7070503351924209081}
   warningText: {fileID: 8570027620679111315, guid: 835ed0ae7c186ea48bbf3bd704bdc1f3, type: 3}
-  warningDuration: 0.6
-  warningBlinkCount: 3
-  horizontalDashSpeed: 18
-  horizontalScale: 0.85
   offScreenLimitX: 15
-  centerDownSpeed: 9
-  centerStartScale: 0.35
-  centerMaxScale: 1.65
-  centerScaleGrowSpeed: 1.4
   offScreenMinY: -10
   onAttackStart:
     m_PersistentCalls:

@@ -34,7 +34,7 @@ public class MemeAttackSpawner : MonoBehaviour
 
     [Header("Timing")]
     [SerializeField] private float initialDelay = 1.5f;
-    [Tooltip("장애물 생성 전 경고 표시 지속 시간(초). 0 이하이면 프리팹(MemeAttackObstacle)의 warningDuration을 사용합니다.")]
+    [Tooltip("패턴에 별도 경고 시간이 없을 때 사용할 기본 경고 표시 지속 시간(초)")]
     [SerializeField] private float warningDuration = 0.6f;
     [Tooltip("false면 1번만 출력합니다. 반복 출력이 필요할 때만 켜세요.")]
     [SerializeField] private bool repeatSpawn = false;
@@ -939,12 +939,6 @@ public class MemeAttackSpawner : MonoBehaviour
             return warningDuration;
         }
 
-        MemeAttackObstacle obstaclePrefab = pattern != null ? pattern.obstaclePrefab : null;
-        if (obstaclePrefab != null && obstaclePrefab.WarningDuration > 0f)
-        {
-            return obstaclePrefab.WarningDuration;
-        }
-
         return 0f;
     }
 
@@ -1136,8 +1130,6 @@ public class MemeAttackSpawner : MonoBehaviour
             && pattern.obstaclePrefab != null
             && pattern.obstaclePrefab.TryGetTrajectoryBounds(
                 shot.SpawnPos,
-                shot.SpawnType,
-                hasCustomDirection,
                 pattern.ProjectileScaleMultiplier,
                 pattern.overrideSprite,
                 out referenceCenter,

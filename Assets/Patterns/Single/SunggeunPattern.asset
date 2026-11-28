@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796dcb1e38911fa4b827286cf2770b1c, type: 3}
+  m_Name: SunggeunPattern
+  m_EditorClassIdentifier: Assembly-CSharp::MemePatternData
+  obstaclePrefab: {fileID: 7134224533324063639, guid: 758deff4d1ad41449835a48b3e95f829, type: 3}
+  overrideSprite: {fileID: 21300000, guid: e5fe91a0ba9085a468b46f6aeeb10903, type: 3}
+  overrideMaterial: {fileID: 2100000, guid: 56973eb923c0b894894d0519ab73dc4e, type: 2}
+  projectileScaleMultiplier: 1
+  moveSpeed: 15
+  warningStyle: 1
+  warningDuration: 0
+  trajectoryThickness: 1
+  trajectoryColor: {r: 0, g: 1, b: 1, a: 0.35}
+  blinkCount: 3
+  warningSfx: {fileID: 0}
+  warningSoundVolume: 1
+  attackSfx: {fileID: 0}
+  soundVolume: 1
+  memeTitle: "\uC784\uC9F1"
+  failComment: "\uB05D!"
+  spawnWeight: 1
+  allowLeft: 1
+  allowRight: 1
+  allowCenter: 1
+  useCustomPosition: 0
+  customObstacleSpawnPos: {x: 0, y: 0}
+  customWarningSpawnPos: {x: 0, y: 0}
+  formation: 0
+  projectileCount: 1
+  dualHeightSeparation: 2.4
+  fanTotalAngle: 35
+  burstInterval: 0
+  trackingMode: 0
+  homingDuration: 1.2
+  turnSpeed: 160

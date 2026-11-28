@@ -23,20 +23,8 @@ public class MemeAttackObstacle : MonoBehaviour
     [SerializeField] private Collider2D obstacleCollider;
     [SerializeField] private TextMeshPro warningText;
 
-    [Header("Warning Reference (Used by Spawner)")]
-    [SerializeField] private float warningDuration = 0.6f;
-    [SerializeField, Min(1)] private int warningBlinkCount = 3;
-
-    [Header("Horizontal Dash (Left / Right)")]
-    [SerializeField] private float horizontalDashSpeed = 18f;
-    [SerializeField] private float horizontalScale = 0.85f;
+    [Header("Despawn Bounds")]
     [SerializeField] private float offScreenLimitX = 15f;
-
-    [Header("Center Lunge (Center)")]
-    [SerializeField] private float centerDownSpeed = 9f;
-    [SerializeField] private float centerStartScale = 0.35f;
-    [SerializeField] private float centerMaxScale = 1.65f;
-    [SerializeField] private float centerScaleGrowSpeed = 1.4f;
     [SerializeField] private float offScreenMinY = -10f;
 
     [Header("Events")]
@@ -46,8 +34,7 @@ public class MemeAttackObstacle : MonoBehaviour
     private Rigidbody2D rb;
     private MemeSpawnType spawnType = MemeSpawnType.Left;
     private float activeMoveSpeed = 10f;
-    private bool useCustomDirection;
-    private Vector2 customMoveDirection = Vector2.right;
+    private Vector2 activeMoveDirection = Vector2.right;
     private float activeScaleMultiplier = 1f;
     private Color baseColor = Color.white;
     private bool baseColorCached;
@@ -67,8 +54,6 @@ public class MemeAttackObstacle : MonoBehaviour
     public MemeSpawnType SpawnType => spawnType;
     public float ActiveMoveSpeed => activeMoveSpeed;
     public bool IsAttacking => isAttacking;
-    public float WarningDuration => warningDuration;
-    public int WarningBlinkCount => warningBlinkCount;
     public TextMeshPro WarningText => warningText;
     public Collider2D ObstacleCollider => obstacleCollider != null ? obstacleCollider : GetComponent<Collider2D>();
 
@@ -141,8 +126,6 @@ public class MemeAttackObstacle : MonoBehaviour
 
     public bool TryGetTrajectoryBounds(
         Vector3 spawnPos,
-        MemeSpawnType type,
-        bool customDirection,
         float scaleMultiplier,
         Sprite overrideSprite,
         out Vector3 boundsCenter,
@@ -176,7 +159,7 @@ public class MemeAttackObstacle : MonoBehaviour
             return false;
         }
 
-        float scale = GetInitialScale(type, customDirection, scaleMultiplier);
+        float scale = scaleMultiplier > 0f ? scaleMultiplier : 1f;
         boundsCenter = new Vector3(
             spawnPos.x + localCenter.x * scale,
             spawnPos.y + localCenter.y * scale,
@@ -188,17 +171,6 @@ public class MemeAttackObstacle : MonoBehaviour
             0f
         );
         return boundsSize.x > 0f || boundsSize.y > 0f;
-    }
-
-    private float GetInitialScale(MemeSpawnType type, bool customDirection, float scaleMultiplier)
-    {
-        float effectiveScaleMultiplier = scaleMultiplier > 0f ? scaleMultiplier : 1f;
-        if (customDirection || type != MemeSpawnType.Center)
-        {
-            return horizontalScale * effectiveScaleMultiplier;
-        }
-
-        return centerStartScale * effectiveScaleMultiplier;
     }
 
     private static bool TryGetLocalColliderBounds(
@@ -335,12 +307,6 @@ public class MemeAttackObstacle : MonoBehaviour
         }
     }
 
-    public void Initialize(MemeSpawnType type, Action onAttackBegin = null)
-    {
-        float defaultSpeed = type == MemeSpawnType.Center ? centerDownSpeed : horizontalDashSpeed;
-        Initialize(type, defaultSpeed, onAttackBegin);
-    }
-
     public void Initialize(MemeSpawnType type, float moveSpeed, Action onAttackBegin = null, MemePatternData sourcePattern = null)
     {
         Initialize(type, moveSpeed, Vector2.zero, 1f, onAttackBegin, sourcePattern);
@@ -378,8 +344,8 @@ public class MemeAttackObstacle : MonoBehaviour
         spawnType = type;
         activeMoveSpeed = Mathf.Max(0f, moveSpeed);
         activeScaleMultiplier = scaleMultiplier > 0f ? scaleMultiplier : 1f;
-        useCustomDirection = moveDirection.sqrMagnitude > 0.0001f;
-        customMoveDirection = useCustomDirection ? moveDirection.normalized : Vector2.zero;
+        bool hasExplicitDirection = moveDirection.sqrMagnitude > 0.0001f;
+        activeMoveDirection = hasExplicitDirection ? moveDirection.normalized : GetDefaultDirection(spawnType);
         activeTrackingMode = trackingModeOverride ?? (SourcePattern != null ? SourcePattern.TrackingMode : TrackingMode.None);
         activeHomingDuration = homingDurationOverride.HasValue
             ? Mathf.Max(0f, homingDurationOverride.Value)
@@ -393,21 +359,11 @@ public class MemeAttackObstacle : MonoBehaviour
         {
             EnsureTargetPlayer();
 
-            if (activeTrackingMode == TrackingMode.AimAtPlayerOnSpawn)
+            if (activeTrackingMode == TrackingMode.AimAtPlayerOnSpawn
+                && !hasExplicitDirection
+                && TryGetDirectionToTarget(out Vector2 aimedDirection))
             {
-                if (!useCustomDirection && TryGetDirectionToTarget(out Vector2 aimedDirection))
-                {
-                    customMoveDirection = aimedDirection;
-                    useCustomDirection = true;
-                }
-            }
-            else if (activeTrackingMode == TrackingMode.HomingForDuration)
-            {
-                if (!useCustomDirection)
-                {
-                    customMoveDirection = GetDefaultDirection(spawnType);
-                    useCustomDirection = true;
-                }
+                activeMoveDirection = aimedDirection;
             }
         }
 
@@ -415,24 +371,8 @@ public class MemeAttackObstacle : MonoBehaviour
         isAttacking = false;
         hasHitPlayer = false;
 
-        if (useCustomDirection)
-        {
-            spriteRenderer.flipX = customMoveDirection.x < -0.01f;
-            transform.localScale = Vector3.one * (horizontalScale * activeScaleMultiplier);
-        }
-        else
-        {
-            spriteRenderer.flipX = spawnType == MemeSpawnType.Right;
-
-            if (spawnType == MemeSpawnType.Center)
-            {
-                transform.localScale = Vector3.one * (centerStartScale * activeScaleMultiplier);
-            }
-            else
-            {
-                transform.localScale = Vector3.one * (horizontalScale * activeScaleMultiplier);
-            }
-        }
+        spriteRenderer.flipX = activeMoveDirection.x < -0.01f;
+        transform.localScale = Vector3.one * activeScaleMultiplier;
 
         BeginAttack();
     }
@@ -475,65 +415,25 @@ public class MemeAttackObstacle : MonoBehaviour
     {
         Vector3 pos = transform.position;
 
-        if (useCustomDirection)
+        if (activeMoveDirection.sqrMagnitude < 0.0001f)
         {
-            if (customMoveDirection.sqrMagnitude < 0.0001f)
-            {
-                customMoveDirection = GetDefaultDirection(spawnType);
-            }
-
-            if (activeTrackingMode == TrackingMode.HomingForDuration && homingElapsed < activeHomingDuration)
-            {
-                homingElapsed += Time.deltaTime;
-                UpdateHomingDirection(pos);
-            }
-
-            pos.x += customMoveDirection.x * activeMoveSpeed * Time.deltaTime;
-            pos.y += customMoveDirection.y * activeMoveSpeed * Time.deltaTime;
-            transform.position = pos;
-
-            float upperLimitY = Mathf.Abs(offScreenMinY);
-            if (Mathf.Abs(pos.x) > offScreenLimitX || pos.y < offScreenMinY || pos.y > upperLimitY)
-            {
-                Destroy(gameObject);
-            }
-            return;
+            activeMoveDirection = GetDefaultDirection(spawnType);
         }
 
-        switch (spawnType)
+        if (activeTrackingMode == TrackingMode.HomingForDuration && homingElapsed < activeHomingDuration)
         {
-            case MemeSpawnType.Left:
-                pos.x += activeMoveSpeed * Time.deltaTime;
-                transform.position = pos;
-                if (pos.x > offScreenLimitX)
-                {
-                    Destroy(gameObject);
-                }
-                break;
+            homingElapsed += Time.deltaTime;
+            UpdateHomingDirection(pos);
+        }
 
-            case MemeSpawnType.Right:
-                pos.x -= activeMoveSpeed * Time.deltaTime;
-                transform.position = pos;
-                if (pos.x < -offScreenLimitX)
-                {
-                    Destroy(gameObject);
-                }
-                break;
+        pos.x += activeMoveDirection.x * activeMoveSpeed * Time.deltaTime;
+        pos.y += activeMoveDirection.y * activeMoveSpeed * Time.deltaTime;
+        transform.position = pos;
 
-            case MemeSpawnType.Center:
-                pos.y -= activeMoveSpeed * Time.deltaTime;
-                transform.position = pos;
-
-                float currentScale = transform.localScale.x;
-                float effectiveMaxScale = centerMaxScale * activeScaleMultiplier;
-                float nextScale = Mathf.Min(effectiveMaxScale, currentScale + centerScaleGrowSpeed * activeScaleMultiplier * Time.deltaTime);
-                transform.localScale = Vector3.one * nextScale;
-
-                if (pos.y < offScreenMinY)
-                {
-                    Destroy(gameObject);
-                }
-                break;
+        float upperLimitY = Mathf.Abs(offScreenMinY);
+        if (Mathf.Abs(pos.x) > offScreenLimitX || pos.y < offScreenMinY || pos.y > upperLimitY)
+        {
+            Destroy(gameObject);
         }
     }
 
@@ -561,7 +461,7 @@ public class MemeAttackObstacle : MonoBehaviour
         }
 
         Vector2 desiredDirection = toTarget.normalized;
-        float currentAngle = Mathf.Atan2(customMoveDirection.y, customMoveDirection.x) * Mathf.Rad2Deg;
+        float currentAngle = Mathf.Atan2(activeMoveDirection.y, activeMoveDirection.x) * Mathf.Rad2Deg;
         float targetAngle = Mathf.Atan2(desiredDirection.y, desiredDirection.x) * Mathf.Rad2Deg;
         Quaternion currentRotation = Quaternion.Euler(0f, 0f, currentAngle);
         Quaternion targetRotation = Quaternion.Euler(0f, 0f, targetAngle);
@@ -569,10 +469,10 @@ public class MemeAttackObstacle : MonoBehaviour
         Vector3 rotated = nextRotation * Vector3.right;
         if (rotated.sqrMagnitude > 0.0001f)
         {
-            customMoveDirection = new Vector2(rotated.x, rotated.y).normalized;
-            if (spriteRenderer != null && Mathf.Abs(customMoveDirection.x) > 0.01f)
+            activeMoveDirection = new Vector2(rotated.x, rotated.y).normalized;
+            if (spriteRenderer != null && Mathf.Abs(activeMoveDirection.x) > 0.01f)
             {
-                spriteRenderer.flipX = customMoveDirection.x < 0f;
+                spriteRenderer.flipX = activeMoveDirection.x < 0f;
             }
         }
     }

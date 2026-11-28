@@ -37,7 +37,7 @@ public class MemePatternData : ScriptableObject
 
     [Header("Warning Settings")]
     public WarningStyle warningStyle = WarningStyle.Trajectory;
-    [Tooltip("이 패턴의 경고 지속 시간(초). 0 이하이면 스포너 또는 프리팹 기본값을 사용합니다.")]
+    [Tooltip("이 패턴의 경고 지속 시간(초). 0 이하이면 스포너 기본값을 사용합니다.")]
     [Min(0f)] public float warningDuration = 0f;
     [Min(0.1f)] public float trajectoryThickness = 1.5f;
     public Color trajectoryColor = new Color(0f, 1f, 1f, 0.35f);

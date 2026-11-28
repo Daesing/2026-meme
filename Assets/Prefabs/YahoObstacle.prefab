@@ -179,7 +179,7 @@ Rigidbody2D:
     m_Bits: 0
   m_Interpolate: 0
   m_SleepingMode: 1
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
   m_Constraints: 0
 --- !u!114 &929055606100931318
 MonoBehaviour:
@@ -196,15 +196,7 @@ MonoBehaviour:
   spriteRenderer: {fileID: 4785974443537048005}
   obstacleCollider: {fileID: 523910767292061592}
   warningText: {fileID: 0}
-  warningDuration: 0.6
-  warningBlinkCount: 3
-  horizontalDashSpeed: 18
-  horizontalScale: 0.85
   offScreenLimitX: 15
-  centerDownSpeed: 9
-  centerStartScale: 0.35
-  centerMaxScale: 1.65
-  centerScaleGrowSpeed: 1.4
   offScreenMinY: -10
   onAttackStart:
     m_PersistentCalls:

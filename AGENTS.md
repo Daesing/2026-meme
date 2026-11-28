@@ -44,7 +44,7 @@
 
 - **`MemePatternData`** (`Assets/Scripts/MemePatternData.cs`)
   - 장애물 본체 스펙과 효과음을 정의하는 `ScriptableObject` (`CreateAssetMenu: MemeGame/Meme Pattern`)입니다.
-  - 인스펙터 노출 데이터: 장애물 프리팹/비주얼/스케일(`obstaclePrefab`, `overrideSprite`, `overrideMaterial`, `projectileScaleMultiplier`), 기본 이동 속도(`moveSpeed`), 경고 설정(`warningStyle` [`WarningStyle`: `Exclamation` / `Trajectory` / `Both`], `warningDuration` [0 이하이면 스포너/프리팹 기본값 사용], `trajectoryThickness`, `trajectoryColor`, `blinkCount`), 출력 시 효과음(`warningSfx`, `warningSoundVolume` [미지정 시 `AudioManager` 기본 경고 SFX 폴백], `attackSfx`, `soundVolume`), 성적표 정보(`memeTitle`, `failComment`).
+  - 인스펙터 노출 데이터: 장애물 프리팹/비주얼/스케일(`obstaclePrefab`, `overrideSprite`, `overrideMaterial`, `projectileScaleMultiplier`), 기본 이동 속도(`moveSpeed`), 경고 설정(`warningStyle` [`WarningStyle`: `Exclamation` / `Trajectory` / `Both`], `warningDuration` [0 이하이면 스포너 기본값 사용], `trajectoryThickness`, `trajectoryColor`, `blinkCount`), 출력 시 효과음(`warningSfx`, `warningSoundVolume` [미지정 시 `AudioManager` 기본 경고 SFX 폴백], `attackSfx`, `soundVolume`), 성적표 정보(`memeTitle`, `failComment`).
   - `Waves`(`WaveStep`)로 이관된 스폰 위치/가중치(`spawnWeight`, `allowLeft`, `allowRight`, `allowCenter`, `useCustomPosition`, `customObstacleSpawnPos`, `customWarningSpawnPos`), 출력 개수/포메이션(`formation`, `projectileCount`, `dualHeightSeparation`, `fanTotalAngle`, `burstInterval`), 추적 설정(`trackingMode`, `homingDuration`, `turnSpeed`)은 기존 직렬화 데이터와 단품 폴백 호환을 유지한 채 `[HideInInspector]`로 숨김 처리되어 있습니다.
 
 - **`MemeWaveData`** (`Assets/Scripts/MemeWaveData.cs`)
@@ -65,8 +65,8 @@
   - 공격 전 `WarningStyle`에 따라 점멸 경고 연출(기본 3회 점멸, `blinkCount` 적용)을 수행하며 `WarningTrajectory`(`WarningTrajectory.prefab`)와 `WarningMark`(`WarningMark.prefab` 또는 런타임 TMP 경고 텍스트)를 스텝별로 안전하게 제어하고, `StopSpawning()`으로 게임 오버 시 모든 활성 스텝 코루틴과 경고를 정리합니다.
 
 - **`MemeAttackObstacle`** (`Assets/Scripts/MemeAttackObstacle.cs`)
-  - `MemeSpawnType`(`Left`, `Right`, `Center`)에 따라 장애물 이동(좌/우 수평 대시, 중앙 하강 및 스케일 확대)과 화면 이탈 시 자동 파괴를 처리합니다.
-  - `MemePatternData.TrackingMode`에 따른 추적 이동을 지원합니다(`None`: 기존 직선 이동, `AimAtPlayerOnSpawn`: 스폰/조준 시점의 플레이어 위치를 향한 정규화 벡터로 직선 발사 및 `Trajectory` 경고선 각도 동기화, `HomingForDuration`: 발사 후 `homingDuration` 동안 `Quaternion.RotateTowards`로 초당 최대 `turnSpeed`(deg/sec) 한도 내에서 플레이어 방향으로 회전 추적 후 마지막 진행 방향으로 직진하여 화면 밖 이탈·파괴).
+  - 스포너(`MemeAttackSpawner`)로부터 속도·방향·스케일·추적 설정을 주입받아 이동, 화면 이탈(`offScreenLimitX`, `offScreenMinY`) 시 자동 파괴, 플레이어 충돌 감지만을 수행하는 순수 장애물 실행기입니다. (기존 `Warning Reference`, `Horizontal Dash`, `Center Lunge` 레거시 필드 및 개별 이동/스케일 확대 분기 제거됨)
+  - `MemePatternData.TrackingMode`에 따른 추적 이동을 지원합니다(`None`: 주입 방향 또는 `MemeSpawnType` 기본 방향 직선 이동, `AimAtPlayerOnSpawn`: 스폰/조준 시점의 플레이어 위치를 향한 정규화 벡터로 직선 발사 및 `Trajectory` 경고선 각도 동기화, `HomingForDuration`: 발사 후 `homingDuration` 동안 `Quaternion.RotateTowards`로 초당 최대 `turnSpeed`(deg/sec) 한도 내에서 플레이어 방향으로 회전 추적 후 마지막 진행 방향으로 직진하여 화면 밖 이탈·파괴).
   - 원본 `MemePatternData` 참조(`SourcePattern`)를 보유하여 피격 시 탈락 주범 정보를 전달하며, `SetTargetPlayer(Transform)`로 스포너로부터 플레이어 `Transform`을 주입받습니다.
   - 스포너에서 속도 배율(`speedMultiplier`)과 좌표를 깔끔하게 전달할 수 있도록 `Initialize(..., float baseMoveSpeed, float speedMultiplier, ...)` 오버로드 및 `SetSpawnPosition`, `SetSpawnCoordinates`, `ApplySpeedMultiplier` 보조 메서드를 제공합니다.
   - `SpriteRenderer`, `BoxCollider2D`(Trigger), `Rigidbody2D`(Kinematic)를 요구하며, 플레이어 충돌 감지 시 정적 이벤트 `OnPlayerHit` 및 `UnityEvent`를 발행합니다.

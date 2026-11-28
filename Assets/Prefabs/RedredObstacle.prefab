@@ -131,9 +131,9 @@ PolygonCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
+    border: {x: 1.7635332, y: 0.22000001, z: 1.790203, w: 0.89666665}
     pivot: {x: 0.5, y: 0}
-    oldSize: {x: 12.00136, y: 8.96}
+    oldSize: {x: 8.000907, y: 5.9733334}
     newSize: {x: 12.00136, y: 8.96}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -186,7 +186,7 @@ Rigidbody2D:
     m_Bits: 0
   m_Interpolate: 0
   m_SleepingMode: 1
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
   m_Constraints: 0
 --- !u!114 &5971622906670216916
 MonoBehaviour:
@@ -203,15 +203,7 @@ MonoBehaviour:
   spriteRenderer: {fileID: 6817168182008769327}
   obstacleCollider: {fileID: 1394600885122007736}
   warningText: {fileID: 0}
-  warningDuration: 0.6
-  warningBlinkCount: 3
-  horizontalDashSpeed: 18
-  horizontalScale: 0.85
   offScreenLimitX: 15
-  centerDownSpeed: 9
-  centerStartScale: 0.35
-  centerMaxScale: 1.65
-  centerScaleGrowSpeed: 1.4
   offScreenMinY: -10
   onAttackStart:
     m_PersistentCalls:
