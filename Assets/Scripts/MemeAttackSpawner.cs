@@ -426,6 +426,10 @@ public class MemeAttackSpawner : MonoBehaviour
         {
             MemePatternData pattern = step.pattern;
             MemeSpawnType spawnType = ResolveWaveStepSpawnType(step);
+            if (pattern.IsPeekRetreat)
+            {
+                spawnType = ResolveHorizontalSpawnType(spawnType);
+            }
             float? overrideY = step.useRandomHeight
                 ? (float?)null
                 : ResolveNormalizedHeightY(step.height);
@@ -973,8 +977,12 @@ public class MemeAttackSpawner : MonoBehaviour
             ? () => AudioManager.Instance?.PlaySFX(attackSfx, volume)
             : null;
 
+        MemeSpawnType effectiveSpawnType = pattern.IsPeekRetreat
+            ? ResolveHorizontalSpawnType(shot.SpawnType)
+            : shot.SpawnType;
+
         instance.Initialize(
-            shot.SpawnType,
+            effectiveSpawnType,
             pattern.moveSpeed,
             speedMultiplier,
             shot.UseCustomDirection ? shot.MoveDirection : Vector2.zero,
@@ -1270,8 +1278,16 @@ public class MemeAttackSpawner : MonoBehaviour
 
         Vector3 trajectoryPos;
         float trajectoryAngleDeg;
+        float trajectoryLength = TrajectoryLength;
 
-        if (hasCustomDirection)
+        if (pattern != null && pattern.IsPeekRetreat)
+        {
+            Vector2 dir = GetBaseDirection(ResolveHorizontalSpawnType(shot.SpawnType));
+            trajectoryLength = Mathf.Max(0.5f, pattern.PeekInsetDistance);
+            trajectoryAngleDeg = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            trajectoryPos = referenceCenter + new Vector3(dir.x, dir.y, 0f) * (trajectoryLength * 0.5f);
+        }
+        else if (hasCustomDirection)
         {
             Vector2 dir = shot.MoveDirection.normalized;
             trajectoryAngleDeg = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
@@ -1306,7 +1322,7 @@ public class MemeAttackSpawner : MonoBehaviour
             fallbackRenderer.sortingOrder = DefaultTrajectorySortingOrder;
         }
 
-        ApplyTrajectoryTransform(trajectoryObj.transform, trajectoryPos, trajectoryAngleDeg, TrajectoryLength, trajectoryScaleY);
+        ApplyTrajectoryTransform(trajectoryObj.transform, trajectoryPos, trajectoryAngleDeg, trajectoryLength, trajectoryScaleY);
         activeTrajectoryWarningObjects.Add(trajectoryObj);
 
         SpriteRenderer sr = trajectoryObj.GetComponentInChildren<SpriteRenderer>();

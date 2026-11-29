@@ -1542,7 +1542,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MemeAttackSpawner
   waves:
-  - {fileID: 11400000, guid: 6154047e837baa043b58ac706189bec4, type: 2}
   - {fileID: 11400000, guid: 6b917b9170c28044b99e1666ed32bdc3, type: 2}
   enableScoreDifficultyScaling: 1
   maxDifficultyScore: 5000
@@ -1557,7 +1556,7 @@ MonoBehaviour:
   maxTrajectoryScaleY: 2
   leftWarningX: -9
   rightWarningX: 9
-  warningOffsetY: 0
+  warningOffsetY: 1.43
   warningBlinkCount: 3
   warningTextColor: {r: 1, g: 0.1, b: 0.1, a: 1}
   warningTextMinAlpha: 0.15
@@ -1568,6 +1567,11 @@ MonoBehaviour:
   rightSpawnX: 13
   horizontalMinY: -4.5
   horizontalMaxY: 2
+  healItemPatterns:
+  - {fileID: 11400000, guid: b0a22fd4cae54858b189f9badecf4b19, type: 2}
+  healScoreInterval: 1500
+  healSpawnMin: {x: -8.64, y: -3.02}
+  healSpawnMax: {x: 8.53, y: 1.8}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0

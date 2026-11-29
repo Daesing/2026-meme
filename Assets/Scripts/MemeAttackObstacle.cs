@@ -56,13 +56,22 @@ public class MemeAttackObstacle : MonoBehaviour
     private float stationaryLifetime;
     private float stationaryElapsed;
     private Vector3 stationaryBasePos;
+    // ponytail: 추후 복잡한 보스 연출 상태 머신이 필요할 때 별도 BossActController로 분리
+    private bool isPeekMode;
+    private Vector3 peekStartPos;
+    private Vector3 peekTargetPos;
+    private float peekHoldDuration;
+    private float peekElapsed;
 
     private const float StationaryBobAmplitude = 0.15f;
     private const float StationaryBobSpeed = 3.5f;
     private const float StationaryExpireBlinkWindow = 2f;
+    private const float PeekEnterDuration = 0.4f;
+    private const float PeekRetreatDuration = 0.4f;
 
     public MemePatternData SourcePattern { get; private set; }
     public bool IsHealItem => SourcePattern != null && SourcePattern.IsHealItem;
+    public bool IsPeekRetreat => SourcePattern != null && SourcePattern.IsPeekRetreat;
     public MemeSpawnType SpawnType => spawnType;
     public float ActiveMoveSpeed => activeMoveSpeed;
     public bool IsAttacking => isAttacking;
@@ -384,11 +393,12 @@ public class MemeAttackObstacle : MonoBehaviour
         float effectiveSpeedMultiplier = speedMultiplier > 0f ? speedMultiplier : 1f;
         spawnType = type;
         bool healItemMode = IsHealItem;
-        activeMoveSpeed = healItemMode ? 0f : Mathf.Max(0f, baseMoveSpeed) * effectiveSpeedMultiplier;
+        bool peekMode = !healItemMode && IsPeekRetreat;
+        activeMoveSpeed = (healItemMode || peekMode) ? 0f : Mathf.Max(0f, baseMoveSpeed) * effectiveSpeedMultiplier;
         activeScaleMultiplier = scaleMultiplier > 0f ? scaleMultiplier : 1f;
         bool hasExplicitDirection = moveDirection.sqrMagnitude > 0.0001f;
         activeMoveDirection = hasExplicitDirection ? moveDirection.normalized : GetDefaultDirection(spawnType);
-        activeTrackingMode = healItemMode ? TrackingMode.None : (trackingModeOverride ?? TrackingMode.None);
+        activeTrackingMode = (healItemMode || peekMode) ? TrackingMode.None : (trackingModeOverride ?? TrackingMode.None);
         activeHomingDuration = homingDurationOverride.HasValue
             ? Mathf.Max(0f, homingDurationOverride.Value)
             : 0f;
@@ -414,6 +424,22 @@ public class MemeAttackObstacle : MonoBehaviour
         stationaryBasePos = transform.position;
         stationaryLifetime = healItemMode ? SourcePattern.ItemLifetime : 0f;
         stationaryElapsed = 0f;
+
+        isPeekMode = peekMode;
+        peekStartPos = transform.position;
+        if (peekMode)
+        {
+            Vector2 peekDir = GetDefaultDirection(spawnType);
+            peekTargetPos = peekStartPos + new Vector3(peekDir.x, peekDir.y, 0f) * SourcePattern.PeekInsetDistance;
+            peekHoldDuration = SourcePattern.PeekHoldDuration;
+        }
+        else
+        {
+            peekTargetPos = peekStartPos;
+            peekHoldDuration = 0f;
+        }
+        peekElapsed = 0f;
+
         isAttacking = false;
         hasHitPlayer = false;
 
@@ -439,6 +465,7 @@ public class MemeAttackObstacle : MonoBehaviour
         activeTrackingMode = TrackingMode.None;
         activeScaleMultiplier = sourcePattern != null ? sourcePattern.ProjectileScaleMultiplier : 1f;
         isStationaryMode = true;
+        isPeekMode = false;
         stationaryBasePos = transform.position;
         stationaryLifetime = lifetimeOverride >= 0f
             ? lifetimeOverride
@@ -496,6 +523,12 @@ public class MemeAttackObstacle : MonoBehaviour
             return;
         }
 
+        if (isPeekMode)
+        {
+            UpdatePeekAndRetreatPhase();
+            return;
+        }
+
         Vector3 pos = transform.position;
 
         if (activeMoveDirection.sqrMagnitude < 0.0001f)
@@ -543,6 +576,41 @@ public class MemeAttackObstacle : MonoBehaviour
                 spriteRenderer.color = blinkColor;
             }
         }
+    }
+
+    private void UpdatePeekAndRetreatPhase()
+    {
+        peekElapsed += Time.deltaTime;
+
+        // a) Enter: 스폰된 좌/우 화면 끝에서 안쪽으로 peekInsetDistance만큼 부드럽게 진입
+        if (peekElapsed < PeekEnterDuration)
+        {
+            float t = Mathf.Clamp01(peekElapsed / PeekEnterDuration);
+            float eased = 1f - Mathf.Pow(1f - t, 3f);
+            transform.position = Vector3.LerpUnclamped(peekStartPos, peekTargetPos, eased);
+            return;
+        }
+
+        // b) Hold: 진입 위치에서 peekHoldDuration초 동안 정지
+        float holdEndTime = PeekEnterDuration + peekHoldDuration;
+        if (peekElapsed < holdEndTime)
+        {
+            transform.position = peekTargetPos;
+            return;
+        }
+
+        // c) Retreat: 원래 스폰된 화면 바깥 방향으로 빠져나간 뒤 자동 Destroy
+        float retreatElapsed = peekElapsed - holdEndTime;
+        if (retreatElapsed < PeekRetreatDuration)
+        {
+            float t = Mathf.Clamp01(retreatElapsed / PeekRetreatDuration);
+            float eased = t * t;
+            transform.position = Vector3.LerpUnclamped(peekTargetPos, peekStartPos, eased);
+            return;
+        }
+
+        transform.position = peekStartPos;
+        Destroy(gameObject);
     }
 
     private void UpdateHomingDirection(Vector3 currentPos)

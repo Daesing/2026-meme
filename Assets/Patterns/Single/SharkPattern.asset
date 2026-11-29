@@ -28,3 +28,10 @@ MonoBehaviour:
   soundVolume: 1
   memeTitle: Shark
   failComment: 
+  isHealItem: 1
+  healAmount: 1
+  fullHpBonusScore: 300
+  itemLifetime: 8
+  isPeekRetreat: 0
+  peekInsetDistance: 2
+  peekHoldDuration: 2.5
