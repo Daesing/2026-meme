@@ -58,5 +58,19 @@ public class MemePatternData : ScriptableObject
     [Tooltip("게임 오버 성적표에 표시될 탈락 한줄평")]
     [TextArea(2, 4)] public string failComment;
 
+    [Header("Item Settings")]
+    [Tooltip("체크하면 피격 시 데미지 대신 플레이어 체력을 회복하는 아이템으로 동작합니다.")]
+    [SerializeField] private bool isHealItem = false;
+    [Tooltip("획득 시 회복할 체력량")]
+    [SerializeField, Min(1)] private int healAmount = 1;
+    [Tooltip("이미 최대 체력일 때 아이템 획득 시 지급할 보너스 점수")]
+    [SerializeField, Min(0)] private int fullHpBonusScore = 500;
+    [Tooltip("고정형 아이템으로 스폰된 뒤 자동 소멸할 때까지 유지되는 시간(초)")]
+    [SerializeField, Min(0f)] private float itemLifetime = 8f;
+
     public float ProjectileScaleMultiplier => projectileScaleMultiplier > 0f ? projectileScaleMultiplier : 1f;
+    public bool IsHealItem => isHealItem;
+    public int HealAmount => Mathf.Max(1, healAmount);
+    public int FullHpBonusScore => Mathf.Max(0, fullHpBonusScore);
+    public float ItemLifetime => Mathf.Max(0f, itemLifetime);
 }

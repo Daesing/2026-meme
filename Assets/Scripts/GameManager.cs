@@ -48,6 +48,7 @@ public class GameManager : MonoBehaviour
     private Coroutine invincibilityRoutine;
     private bool isInvincible;
     private bool isGameStarted;
+    private int bonusScore;
 
     public int MaxHp => maxHp;
     public int CurrentHp => currentHp;
@@ -78,6 +79,7 @@ public class GameManager : MonoBehaviour
         maxHp = Mathf.Max(1, maxHp);
         currentHp = maxHp;
         survivalTime = 0f;
+        bonusScore = 0;
         score = 0;
         isGameStarted = false;
         isGameOver = false;
@@ -130,7 +132,7 @@ public class GameManager : MonoBehaviour
         }
 
         survivalTime += Time.deltaTime;
-        int updatedScore = CalculateScore(survivalTime);
+        int updatedScore = CalculateTotalScore(survivalTime);
         if (updatedScore != score)
         {
             score = updatedScore;
@@ -170,6 +172,7 @@ public class GameManager : MonoBehaviour
         isGameStarted = false;
         currentHp = maxHp;
         survivalTime = 0f;
+        bonusScore = 0;
         score = 0;
         OnHpChanged?.Invoke(currentHp, maxHp);
         OnScoreChanged?.Invoke(score);
@@ -192,7 +195,7 @@ public class GameManager : MonoBehaviour
         ResetInvincibility();
         lastKillerPattern = killerPattern;
 
-        int finalScore = CalculateScore(survivalTime);
+        int finalScore = CalculateTotalScore(survivalTime);
         if (finalScore != score)
         {
             score = finalScore;
@@ -224,9 +227,58 @@ public class GameManager : MonoBehaviour
         gameOverRoutine = StartCoroutine(GameOverSequenceRoutine());
     }
 
+    public void AddScore(int amount)
+    {
+        if (Instance != this || !isGameStarted || isGameOver || amount <= 0)
+        {
+            return;
+        }
+
+        bonusScore += amount;
+        int updatedScore = CalculateTotalScore(survivalTime);
+        if (updatedScore != score)
+        {
+            score = updatedScore;
+            OnScoreChanged?.Invoke(score);
+        }
+    }
+
+    public void HealPlayer(int amount, int fullHpBonusScore)
+    {
+        if (Instance != this || !isGameStarted || isGameOver)
+        {
+            return;
+        }
+
+        if (currentHp < maxHp)
+        {
+            int healAmount = Mathf.Max(1, amount);
+            int previousHp = currentHp;
+            currentHp = Mathf.Min(maxHp, currentHp + healAmount);
+            if (currentHp != previousHp)
+            {
+                OnHpChanged?.Invoke(currentHp, maxHp);
+            }
+
+            Debug.Log($"[GameManager] 체력 회복 아이템 획득: +{healAmount} (HP {previousHp} -> {currentHp}/{maxHp})");
+            return;
+        }
+
+        if (fullHpBonusScore > 0)
+        {
+            AddScore(fullHpBonusScore);
+            Debug.Log($"[GameManager] 풀피 보너스 점수 획득: +{fullHpBonusScore} (현재 점수={score})");
+        }
+    }
+
     private void HandleMemeAttackHit(MemeAttackObstacle obstacle)
     {
         if (!isGameStarted || isGameOver || isInvincible)
+        {
+            return;
+        }
+
+        if (obstacle != null && obstacle.IsHealItem)
         {
             return;
         }
@@ -457,5 +509,10 @@ public class GameManager : MonoBehaviour
     private int CalculateScore(float elapsedSeconds)
     {
         return Mathf.Max(0, Mathf.FloorToInt(elapsedSeconds * scorePerSecond));
+    }
+
+    private int CalculateTotalScore(float elapsedSeconds)
+    {
+        return CalculateScore(elapsedSeconds) + bonusScore;
     }
 }

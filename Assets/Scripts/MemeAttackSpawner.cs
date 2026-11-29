@@ -54,6 +54,17 @@ public class MemeAttackSpawner : MonoBehaviour
     [SerializeField] private float horizontalMinY = -2.6f;
     [SerializeField] private float horizontalMaxY = 1.6f;
 
+    // ponytail: 추후 다중 아이템 종류나 확률 테이블이 필요할 때 별도 ItemSpawner로 분리
+    [Header("Heal Item Settings")]
+    [Tooltip("점수 마일스톤 도달 시 랜덤으로 1개를 고정형 체력 회복 아이템으로 스폰할 패턴 목록 (isHealItem = true)")]
+    [SerializeField] private List<MemePatternData> healItemPatterns = new List<MemePatternData>();
+    [Tooltip("체력 회복 아이템이 등장하는 점수 간격 (0 이하이면 비활성)")]
+    [SerializeField, Min(0)] private int healScoreInterval = 1000;
+    [Tooltip("고정형 회복 아이템 스폰 최소 좌표 (X, Y)")]
+    [SerializeField] private Vector2 healSpawnMin = new Vector2(-5.5f, -1.5f);
+    [Tooltip("고정형 회복 아이템 스폰 최대 좌표 (X, Y)")]
+    [SerializeField] private Vector2 healSpawnMax = new Vector2(5.5f, 1.8f);
+
     private const string DefaultTrajectoryWarningPrefabPath = "Assets/Prefabs/WarningTrajectory.prefab";
     private const float DefaultWarningDuration = 0.6f;
     private const float TrajectoryLength = 25f;
@@ -80,12 +91,15 @@ public class MemeAttackSpawner : MonoBehaviour
     private readonly List<Coroutine> activeStepCoroutines = new List<Coroutine>();
     private readonly List<GameObject> activeWarningObjects = new List<GameObject>();
     private readonly List<GameObject> activeTrajectoryWarningObjects = new List<GameObject>();
+    private readonly List<MemeAttackObstacle> activeHealItems = new List<MemeAttackObstacle>();
+    private readonly List<MemePatternData> validHealPatternsBuffer = new List<MemePatternData>();
 
     private Coroutine spawnRoutine;
     private static Sprite fallbackSquareSprite;
     private int lastSpawnedWaveIndex = -1;
     private float lastWarningSfxTime = -999f;
     private Transform cachedPlayerTransform;
+    private int nextHealMilestoneScore = int.MaxValue;
 
 #if UNITY_EDITOR
     private void Reset()
@@ -114,8 +128,15 @@ public class MemeAttackSpawner : MonoBehaviour
     public float MinTrajectoryScaleY => Mathf.Max(0.01f, minTrajectoryScaleY);
     public float MaxTrajectoryScaleY => Mathf.Max(MinTrajectoryScaleY, maxTrajectoryScaleY);
 
+    private void OnEnable()
+    {
+        GameManager.OnScoreChanged += HandleScoreChanged;
+    }
+
     private void Start()
     {
+        ResetHealMilestone();
+
         if (GameManager.Instance != null)
         {
             if (GameManager.Instance.IsGameStarted)
@@ -137,6 +158,9 @@ public class MemeAttackSpawner : MonoBehaviour
             return;
         }
 
+        ClearActiveHealItems();
+        ResetHealMilestone();
+
         if (!HasValidWave())
         {
             Debug.LogWarning("[MemeAttackSpawner] 등록된 유효한 MemeWaveData가 없습니다. 프로젝트 창에서 MemeGame/Meme Wave Data 에셋을 생성해 waves 목록에 등록해 주세요.");
@@ -151,6 +175,8 @@ public class MemeAttackSpawner : MonoBehaviour
         waveShuffleBag.Clear();
         knownUnlockedWaveIndices.Clear();
         lastSpawnedWaveIndex = -1;
+        ClearActiveHealItems();
+        ResetHealMilestone();
     }
 
     public void StopSpawning()
@@ -163,18 +189,131 @@ public class MemeAttackSpawner : MonoBehaviour
 
         StopActiveStepCoroutines();
         ClearActiveWarning();
+        ClearActiveHealItems();
     }
 
     private void OnDisable()
     {
+        GameManager.OnScoreChanged -= HandleScoreChanged;
         StopActiveStepCoroutines();
         ClearActiveWarning();
+        ClearActiveHealItems();
     }
 
     private void OnDestroy()
     {
+        GameManager.OnScoreChanged -= HandleScoreChanged;
         StopActiveStepCoroutines();
         ClearActiveWarning();
+        ClearActiveHealItems();
+    }
+
+    private void ResetHealMilestone()
+    {
+        nextHealMilestoneScore = healScoreInterval > 0 ? healScoreInterval : int.MaxValue;
+    }
+
+    private void HandleScoreChanged(int currentScore)
+    {
+        if (healScoreInterval <= 0 || healItemPatterns == null || healItemPatterns.Count == 0)
+        {
+            return;
+        }
+
+        if (GameManager.Instance == null || !GameManager.Instance.IsGameStarted || GameManager.Instance.IsGameOver)
+        {
+            return;
+        }
+
+        if (currentScore < nextHealMilestoneScore)
+        {
+            return;
+        }
+
+        while (currentScore >= nextHealMilestoneScore)
+        {
+            nextHealMilestoneScore += healScoreInterval;
+        }
+
+        SpawnStationaryHealItem();
+    }
+
+    private void SpawnStationaryHealItem()
+    {
+        MemePatternData selectedPattern = SelectRandomHealItemPattern();
+        if (selectedPattern == null)
+        {
+            return;
+        }
+
+        float minX = Mathf.Min(healSpawnMin.x, healSpawnMax.x);
+        float maxX = Mathf.Max(healSpawnMin.x, healSpawnMax.x);
+        float minY = Mathf.Min(healSpawnMin.y, healSpawnMax.y);
+        float maxY = Mathf.Max(healSpawnMin.y, healSpawnMax.y);
+        Vector3 spawnPos = new Vector3(Random.Range(minX, maxX), Random.Range(minY, maxY), 0f);
+
+        MemeAttackObstacle instance = Instantiate(selectedPattern.obstaclePrefab, spawnPos, Quaternion.identity);
+        instance.SetSourcePattern(selectedPattern);
+        instance.ApplyVisualOverride(selectedPattern.overrideSprite, selectedPattern.overrideMaterial);
+
+        AudioClip spawnSfx = selectedPattern.warningSfx;
+        float spawnVolume = selectedPattern.warningSoundVolume;
+        instance.InitializeStationaryItem(
+            selectedPattern,
+            onSpawned: spawnSfx != null ? () => AudioManager.Instance?.PlaySFX(spawnSfx, spawnVolume) : null
+        );
+
+        PruneNullHealItems();
+        activeHealItems.Add(instance);
+    }
+
+    private MemePatternData SelectRandomHealItemPattern()
+    {
+        validHealPatternsBuffer.Clear();
+        if (healItemPatterns == null)
+        {
+            return null;
+        }
+
+        for (int i = 0; i < healItemPatterns.Count; i++)
+        {
+            MemePatternData candidate = healItemPatterns[i];
+            if (candidate != null && candidate.obstaclePrefab != null)
+            {
+                validHealPatternsBuffer.Add(candidate);
+            }
+        }
+
+        if (validHealPatternsBuffer.Count == 0)
+        {
+            return null;
+        }
+
+        return validHealPatternsBuffer[Random.Range(0, validHealPatternsBuffer.Count)];
+    }
+
+    private void PruneNullHealItems()
+    {
+        for (int i = activeHealItems.Count - 1; i >= 0; i--)
+        {
+            if (activeHealItems[i] == null)
+            {
+                activeHealItems.RemoveAt(i);
+            }
+        }
+    }
+
+    private void ClearActiveHealItems()
+    {
+        for (int i = 0; i < activeHealItems.Count; i++)
+        {
+            if (activeHealItems[i] != null)
+            {
+                Destroy(activeHealItems[i].gameObject);
+            }
+        }
+
+        activeHealItems.Clear();
     }
 
     private IEnumerator AutoSpawnLoop()
@@ -1665,6 +1804,12 @@ public class MemeAttackSpawner : MonoBehaviour
         Gizmos.color = new Color(1f, 1f, 0f, 0.5f);
         Gizmos.DrawLine(new Vector3(leftSpawnX, midY, 0f), new Vector3(leftWarningX, midY + warningOffsetY, 0f));
         Gizmos.DrawLine(new Vector3(rightSpawnX, midY, 0f), new Vector3(rightWarningX, midY + warningOffsetY, 0f));
+
+        // Stationary Heal Item Spawn Area (Green)
+        Vector3 healCenter = new Vector3((healSpawnMin.x + healSpawnMax.x) * 0.5f, (healSpawnMin.y + healSpawnMax.y) * 0.5f, 0f);
+        Vector3 healSize = new Vector3(Mathf.Abs(healSpawnMax.x - healSpawnMin.x), Mathf.Abs(healSpawnMax.y - healSpawnMin.y), 0.01f);
+        Gizmos.color = new Color(0.2f, 1f, 0.4f, 0.8f);
+        Gizmos.DrawWireCube(healCenter, healSize);
     }
 
     private static void DrawVerticalRangeGizmo(float x, float minY, float maxY, Color color, float radius)

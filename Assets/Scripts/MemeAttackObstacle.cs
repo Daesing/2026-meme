@@ -51,8 +51,18 @@ public class MemeAttackObstacle : MonoBehaviour
     private float activeHomingDuration;
     private float activeTurnSpeed;
     private float homingElapsed;
+    // ponytail: 추후 자석 흡수나 특수 아이템 효과가 필요할 때 별도 ItemPickup 컴포넌트로 분리
+    private bool isStationaryMode;
+    private float stationaryLifetime;
+    private float stationaryElapsed;
+    private Vector3 stationaryBasePos;
+
+    private const float StationaryBobAmplitude = 0.15f;
+    private const float StationaryBobSpeed = 3.5f;
+    private const float StationaryExpireBlinkWindow = 2f;
 
     public MemePatternData SourcePattern { get; private set; }
+    public bool IsHealItem => SourcePattern != null && SourcePattern.IsHealItem;
     public MemeSpawnType SpawnType => spawnType;
     public float ActiveMoveSpeed => activeMoveSpeed;
     public bool IsAttacking => isAttacking;
@@ -373,11 +383,12 @@ public class MemeAttackObstacle : MonoBehaviour
 
         float effectiveSpeedMultiplier = speedMultiplier > 0f ? speedMultiplier : 1f;
         spawnType = type;
-        activeMoveSpeed = Mathf.Max(0f, baseMoveSpeed) * effectiveSpeedMultiplier;
+        bool healItemMode = IsHealItem;
+        activeMoveSpeed = healItemMode ? 0f : Mathf.Max(0f, baseMoveSpeed) * effectiveSpeedMultiplier;
         activeScaleMultiplier = scaleMultiplier > 0f ? scaleMultiplier : 1f;
         bool hasExplicitDirection = moveDirection.sqrMagnitude > 0.0001f;
         activeMoveDirection = hasExplicitDirection ? moveDirection.normalized : GetDefaultDirection(spawnType);
-        activeTrackingMode = trackingModeOverride ?? TrackingMode.None;
+        activeTrackingMode = healItemMode ? TrackingMode.None : (trackingModeOverride ?? TrackingMode.None);
         activeHomingDuration = homingDurationOverride.HasValue
             ? Mathf.Max(0f, homingDurationOverride.Value)
             : 0f;
@@ -399,10 +410,45 @@ public class MemeAttackObstacle : MonoBehaviour
         }
 
         onAttackBeginCallback = onAttackBegin;
+        isStationaryMode = healItemMode;
+        stationaryBasePos = transform.position;
+        stationaryLifetime = healItemMode ? SourcePattern.ItemLifetime : 0f;
+        stationaryElapsed = 0f;
         isAttacking = false;
         hasHitPlayer = false;
 
-        spriteRenderer.flipX = activeMoveDirection.x < -0.01f;
+        spriteRenderer.flipX = !healItemMode && activeMoveDirection.x < -0.01f;
+        transform.localScale = initialLocalScale * activeScaleMultiplier;
+
+        BeginAttack();
+    }
+
+    public void InitializeStationaryItem(
+        MemePatternData sourcePattern,
+        float lifetimeOverride = -1f,
+        Action onSpawned = null)
+    {
+        EnsureComponents();
+
+        if (sourcePattern != null)
+        {
+            SourcePattern = sourcePattern;
+        }
+
+        activeMoveSpeed = 0f;
+        activeTrackingMode = TrackingMode.None;
+        activeScaleMultiplier = sourcePattern != null ? sourcePattern.ProjectileScaleMultiplier : 1f;
+        isStationaryMode = true;
+        stationaryBasePos = transform.position;
+        stationaryLifetime = lifetimeOverride >= 0f
+            ? lifetimeOverride
+            : (sourcePattern != null ? sourcePattern.ItemLifetime : 0f);
+        stationaryElapsed = 0f;
+        onAttackBeginCallback = onSpawned;
+        isAttacking = false;
+        hasHitPlayer = false;
+
+        spriteRenderer.flipX = false;
         transform.localScale = initialLocalScale * activeScaleMultiplier;
 
         BeginAttack();
@@ -444,6 +490,12 @@ public class MemeAttackObstacle : MonoBehaviour
 
     private void UpdateAttackPhase()
     {
+        if (isStationaryMode)
+        {
+            UpdateStationaryPhase();
+            return;
+        }
+
         Vector3 pos = transform.position;
 
         if (activeMoveDirection.sqrMagnitude < 0.0001f)
@@ -465,6 +517,31 @@ public class MemeAttackObstacle : MonoBehaviour
         if (Mathf.Abs(pos.x) > offScreenLimitX || pos.y < offScreenMinY || pos.y > upperLimitY)
         {
             Destroy(gameObject);
+        }
+    }
+
+    private void UpdateStationaryPhase()
+    {
+        stationaryElapsed += Time.deltaTime;
+
+        float bobOffset = Mathf.Sin(stationaryElapsed * StationaryBobSpeed) * StationaryBobAmplitude;
+        transform.position = new Vector3(stationaryBasePos.x, stationaryBasePos.y + bobOffset, stationaryBasePos.z);
+
+        if (stationaryLifetime > 0f)
+        {
+            float remaining = stationaryLifetime - stationaryElapsed;
+            if (remaining <= 0f)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            if (remaining <= StationaryExpireBlinkWindow && spriteRenderer != null)
+            {
+                Color blinkColor = baseColor;
+                blinkColor.a = baseColor.a * (Mathf.PingPong(stationaryElapsed * 10f, 1f) > 0.5f ? 1f : 0.25f);
+                spriteRenderer.color = blinkColor;
+            }
         }
     }
 
@@ -587,6 +664,19 @@ public class MemeAttackObstacle : MonoBehaviour
         }
 
         hasHitPlayer = true;
+
+        if (IsHealItem)
+        {
+            GameManager.Instance?.HealPlayer(SourcePattern.HealAmount, SourcePattern.FullHpBonusScore);
+            if (SourcePattern.attackSfx != null)
+            {
+                AudioManager.Instance?.PlaySFX(SourcePattern.attackSfx, SourcePattern.soundVolume);
+            }
+
+            Destroy(gameObject);
+            return;
+        }
+
         string patternName = SourcePattern != null ? SourcePattern.name : "None";
         int listenerCount = OnPlayerHit != null ? OnPlayerHit.GetInvocationList().Length : 0;
         Debug.Log($"[MemeAttackObstacle] 플레이어 충돌 감지! 대상={other.name}(Tag={other.tag}), 출현={spawnType}, 패턴={patternName}, OnPlayerHit구독자={listenerCount}");
