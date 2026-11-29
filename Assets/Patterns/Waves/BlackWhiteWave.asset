@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BlackWhiteWave
   m_EditorClassIdentifier: Assembly-CSharp::MemeWaveData
   waveName: "\uD751\uBC31\uC694\uB9AC\uC0AC2 \uBA85\uC7A5\uBA74"
-  minUnlockScore: 0
+  minUnlockScore: 1500
   weight: 1
   postWaveDelay: 1.2
   waveBgm: {fileID: 8300000, guid: b9e01860dc526aa4a92d7a9435ba542f, type: 3}
@@ -35,19 +35,6 @@ MonoBehaviour:
   - pattern: {fileID: 11400000, guid: c28a3159925a6f84e836b41d264a42d2, type: 2}
     delay: 4
     speedMultiplier: 1
-    spawnSide: 2
-    useRandomHeight: 0
-    height: 0.772
-    count: 3
-    spawnInterval: 0.3
-    formation: 3
-    fanSpreadAngle: 60
-    trackingMode: 0
-    homingDuration: 1.2
-    turnSpeed: 160
-  - pattern: {fileID: 11400000, guid: c28a3159925a6f84e836b41d264a42d2, type: 2}
-    delay: 6
-    speedMultiplier: 1
     spawnSide: 3
     useRandomHeight: 0
     height: 0.5
@@ -58,6 +45,19 @@ MonoBehaviour:
     trackingMode: 2
     homingDuration: 0.5
     turnSpeed: 300
+  - pattern: {fileID: 11400000, guid: c28a3159925a6f84e836b41d264a42d2, type: 2}
+    delay: 6
+    speedMultiplier: 1
+    spawnSide: 1
+    useRandomHeight: 0
+    height: 0.772
+    count: 3
+    spawnInterval: 0.3
+    formation: 3
+    fanSpreadAngle: 60
+    trackingMode: 1
+    homingDuration: 1.2
+    turnSpeed: 160
   - pattern: {fileID: 11400000, guid: 2bd1047424d33514bb7bc2162b4d7c54, type: 2}
     delay: 14.5
     speedMultiplier: 1

@@ -1,0 +1,782 @@
+fileFormatVersion: 2
+guid: 89ee2a6eeab066f4f8495b58e55ea6a6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1000264229795349538
+    second: Shagal_0
+  - first:
+      213: 4706625736968472378
+    second: Shagal_1
+  - first:
+      213: -7174808266453454456
+    second: Shagal_2
+  - first:
+      213: -8172665054281855196
+    second: Shagal_3
+  - first:
+      213: -1477416048541501827
+    second: Shagal_4
+  - first:
+      213: 7809123717767539778
+    second: Shagal_5
+  - first:
+      213: -7988150348861871565
+    second: Shagal_6
+  - first:
+      213: -417484766956243067
+    second: Shagal_7
+  - first:
+      213: 7255252968875451705
+    second: Shagal_8
+  - first:
+      213: -4917367021239203844
+    second: Shagal_9
+  - first:
+      213: -4920244638244315394
+    second: Shagal_10
+  - first:
+      213: 1271638718491911825
+    second: Shagal_11
+  - first:
+      213: 2343712204744341277
+    second: Shagal_12
+  - first:
+      213: 5374225839840976633
+    second: Shagal_13
+  - first:
+      213: 6031157039789595440
+    second: Shagal_14
+  - first:
+      213: -5554485626746771352
+    second: Shagal_15
+  - first:
+      213: -4269046069586945398
+    second: Shagal_16
+  - first:
+      213: 8518666143781212834
+    second: Shagal_17
+  - first:
+      213: -3433798863406833245
+    second: Shagal_18
+  - first:
+      213: 5906973692922394125
+    second: Shagal_19
+  - first:
+      213: 8945609369033675563
+    second: Shagal_20
+  - first:
+      213: -4184582272009434085
+    second: Shagal_21
+  - first:
+      213: -8313949743856723138
+    second: Shagal_22
+  - first:
+      213: 7373732514443631200
+    second: Shagal_23
+  - first:
+      213: -8661040953020176798
+    second: Shagal_24
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 7
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 450
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Shagal_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 559
+        height: 1770
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2244b727407a1ed00800000000000000
+      internalID: 1000264229795349538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_1
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 1049
+        width: 67
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3787b6cb2b415140800000000000000
+      internalID: 4706625736968472378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_2
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 1185
+        width: 20
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 881718a35e5fd6c90800000000000000
+      internalID: -7174808266453454456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_3
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 973
+        width: 100
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42f084b0f6cd49e80800000000000000
+      internalID: -8172665054281855196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_4
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 0
+        width: 694
+        height: 1326
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d76f8397ee92f7be0800000000000000
+      internalID: -1477416048541501827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_5
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 1256
+        width: 38
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24cac9495a49f5c60800000000000000
+      internalID: 7809123717767539778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_6
+      rect:
+        serializedVersion: 2
+        x: 978
+        y: 744
+        width: 385
+        height: 460
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33aecaba493642190800000000000000
+      internalID: -7988150348861871565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_7
+      rect:
+        serializedVersion: 2
+        x: 1060
+        y: 1198
+        width: 19
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 587bf6ef0dbc43af0800000000000000
+      internalID: -417484766956243067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_8
+      rect:
+        serializedVersion: 2
+        x: 1068
+        y: 692
+        width: 10
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9356b6d9226dfa460800000000000000
+      internalID: 7255252968875451705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_9
+      rect:
+        serializedVersion: 2
+        x: 1097
+        y: 1230
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf701dc5fb002cbb0800000000000000
+      internalID: -4917367021239203844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_10
+      rect:
+        serializedVersion: 2
+        x: 1106
+        y: 1272
+        width: 13
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efe5d61f197c7bbb0800000000000000
+      internalID: -4920244638244315394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_11
+      rect:
+        serializedVersion: 2
+        x: 1107
+        y: 448
+        width: 555
+        height: 937
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 196e7525da4c5a110800000000000000
+      internalID: 1271638718491911825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_12
+      rect:
+        serializedVersion: 2
+        x: 1116
+        y: 0
+        width: 1284
+        height: 1792
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d17b88b25d9868020800000000000000
+      internalID: 2343712204744341277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_13
+      rect:
+        serializedVersion: 2
+        x: 1379
+        y: 1344
+        width: 21
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fe527e6de5159a40800000000000000
+      internalID: 5374225839840976633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_14
+      rect:
+        serializedVersion: 2
+        x: 1400
+        y: 1406
+        width: 20
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03b514d8f59f2b350800000000000000
+      internalID: 6031157039789595440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_15
+      rect:
+        serializedVersion: 2
+        x: 1550
+        y: 1223
+        width: 216
+        height: 242
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 868eebb50c08ae2b0800000000000000
+      internalID: -5554485626746771352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_16
+      rect:
+        serializedVersion: 2
+        x: 1603
+        y: 648
+        width: 91
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8a1e74d73d41c4c0800000000000000
+      internalID: -4269046069586945398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_17
+      rect:
+        serializedVersion: 2
+        x: 1649
+        y: 785
+        width: 211
+        height: 543
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a2d93459b1683670800000000000000
+      internalID: 8518666143781212834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_18
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 448
+        width: 44
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a1ee747022b850d0800000000000000
+      internalID: -3433798863406833245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_19
+      rect:
+        serializedVersion: 2
+        x: 1711
+        y: 627
+        width: 102
+        height: 137
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d067738f649c9f150800000000000000
+      internalID: 5906973692922394125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_20
+      rect:
+        serializedVersion: 2
+        x: 1748
+        y: 1371
+        width: 45
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2398a44350352c70800000000000000
+      internalID: 8945609369033675563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_21
+      rect:
+        serializedVersion: 2
+        x: 1770
+        y: 770
+        width: 252
+        height: 494
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1c0b7f28906de5c0800000000000000
+      internalID: -4184582272009434085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_22
+      rect:
+        serializedVersion: 2
+        x: 1882
+        y: 686
+        width: 104
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3b58f4d1caee9c80800000000000000
+      internalID: -8313949743856723138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_23
+      rect:
+        serializedVersion: 2
+        x: 1886
+        y: 860
+        width: 196
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06a192877a2c45660800000000000000
+      internalID: 7373732514443631200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shagal_24
+      rect:
+        serializedVersion: 2
+        x: 1896
+        y: 1270
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2662f12342dcdc780800000000000000
+      internalID: -8661040953020176798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Shagal_0: 1000264229795349538
+      Shagal_1: 4706625736968472378
+      Shagal_10: -4920244638244315394
+      Shagal_11: 1271638718491911825
+      Shagal_12: 2343712204744341277
+      Shagal_13: 5374225839840976633
+      Shagal_14: 6031157039789595440
+      Shagal_15: -5554485626746771352
+      Shagal_16: -4269046069586945398
+      Shagal_17: 8518666143781212834
+      Shagal_18: -3433798863406833245
+      Shagal_19: 5906973692922394125
+      Shagal_2: -7174808266453454456
+      Shagal_20: 8945609369033675563
+      Shagal_21: -4184582272009434085
+      Shagal_22: -8313949743856723138
+      Shagal_23: 7373732514443631200
+      Shagal_24: -8661040953020176798
+      Shagal_3: -8172665054281855196
+      Shagal_4: -1477416048541501827
+      Shagal_5: 7809123717767539778
+      Shagal_6: -7988150348861871565
+      Shagal_7: -417484766956243067
+      Shagal_8: 7255252968875451705
+      Shagal_9: -4917367021239203844
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

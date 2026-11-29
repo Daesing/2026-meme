@@ -16,7 +16,7 @@ MonoBehaviour:
   minUnlockScore: 0
   weight: 1
   postWaveDelay: 1.2
-  waveBgm: {fileID: 0}
+  waveBgm: {fileID: 8300000, guid: 9e1fd7cacf321b843ba87207c63efaf6, type: 3}
   restoreMainBgmOnEnd: 1
   steps:
   - pattern: {fileID: 11400000, guid: c79c58fca86443843ac5e6bd9e637eff, type: 2}

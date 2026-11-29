@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00b60cf8c72a49c4a890b058e08e9974, type: 3}
   m_Name: TestWave
   m_EditorClassIdentifier: Assembly-CSharp::MemeWaveData
-  waveName: "\uC608\uC74C\uC934\uC934\uC774\uC57C\uD2F0\uC6D0"
+  waveName: "\uB2E8\uB2F5\uD615 \uC601\uC5ED"
   minUnlockScore: 0
   weight: 1
   postWaveDelay: 1.2
@@ -22,19 +22,6 @@ MonoBehaviour:
   - pattern: {fileID: 11400000, guid: ca2f31d5fd91172449b64780bf97d55e, type: 2}
     delay: 0
     speedMultiplier: 1
-    spawnSide: 3
-    useRandomHeight: 1
-    height: 0
-    count: 1
-    spawnInterval: 0
-    formation: 0
-    fanSpreadAngle: 45
-    trackingMode: 1
-    homingDuration: 1.2
-    turnSpeed: 160
-  - pattern: {fileID: 11400000, guid: 177a9ee24f99a7e47ac383579b7ac20c, type: 2}
-    delay: 2
-    speedMultiplier: 1
     spawnSide: 1
     useRandomHeight: 0
     height: 0
@@ -42,18 +29,70 @@ MonoBehaviour:
     spawnInterval: 0
     formation: 0
     fanSpreadAngle: 45
-    trackingMode: 2
+    trackingMode: 0
+    homingDuration: 1.2
+    turnSpeed: 160
+  - pattern: {fileID: 11400000, guid: 177a9ee24f99a7e47ac383579b7ac20c, type: 2}
+    delay: 3
+    speedMultiplier: 1
+    spawnSide: 0
+    useRandomHeight: 0
+    height: 0
+    count: 1
+    spawnInterval: 0.5
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 0
     homingDuration: 0.5
     turnSpeed: 160
-  - pattern: {fileID: 11400000, guid: 2df6fd623dca92a44aea6e7d6bee0862, type: 2}
-    delay: 4
+  - pattern: {fileID: 11400000, guid: 4cbdf0113e0b5104b8cd5cb068409ab9, type: 2}
+    delay: 5
     speedMultiplier: 1
-    spawnSide: 2
+    spawnSide: 1
     useRandomHeight: 0
-    height: 0.7
-    count: 3
+    height: 0
+    count: 2
+    spawnInterval: 1
+    formation: 2
+    fanSpreadAngle: 45
+    trackingMode: 0
+    homingDuration: 1.2
+    turnSpeed: 160
+  - pattern: {fileID: 11400000, guid: fb361b497f225d44e8667563869e9b4e, type: 2}
+    delay: 8.5
+    speedMultiplier: 1
+    spawnSide: 0
+    useRandomHeight: 0
+    height: 0.269
+    count: 1
     spawnInterval: 0
-    formation: 3
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 2
+    homingDuration: 0.5
+    turnSpeed: 150
+  - pattern: {fileID: 11400000, guid: 2df6fd623dca92a44aea6e7d6bee0862, type: 2}
+    delay: 10
+    speedMultiplier: 1
+    spawnSide: 3
+    useRandomHeight: 0
+    height: 1
+    count: 2
+    spawnInterval: 1
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 1
+    homingDuration: 0.5
+    turnSpeed: 160
+  - pattern: {fileID: 11400000, guid: 9b98335f36d673d4eb47a6359a9ad1a2, type: 2}
+    delay: 13
+    speedMultiplier: 1
+    spawnSide: 3
+    useRandomHeight: 0
+    height: 0.213
+    count: 2
+    spawnInterval: 1
+    formation: 1
     fanSpreadAngle: 45
     trackingMode: 0
     homingDuration: 1.2

@@ -24,22 +24,7 @@ MonoBehaviour:
   blinkCount: 3
   warningSfx: {fileID: 0}
   warningSoundVolume: 1
-  attackSfx: {fileID: 0}
+  attackSfx: {fileID: 8300000, guid: b69ce0c835b9c994b996590ffec528b3, type: 3}
   soundVolume: 1
   memeTitle: "\uC544\uB1E8"
   failComment: "\uC544\uB1E8\uC544\uB1E8\uC544\uB1E8"
-  spawnWeight: 1
-  allowLeft: 1
-  allowRight: 1
-  allowCenter: 1
-  useCustomPosition: 0
-  customObstacleSpawnPos: {x: 0, y: 0}
-  customWarningSpawnPos: {x: 0, y: 0}
-  formation: 3
-  projectileCount: 3
-  dualHeightSeparation: 2.4
-  fanTotalAngle: 45
-  burstInterval: 0
-  trackingMode: 0
-  homingDuration: 1.2
-  turnSpeed: 160

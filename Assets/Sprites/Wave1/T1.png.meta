@@ -1,31 +1,19 @@
 fileFormatVersion: 2
-guid: ff7c788c64d55fc45b98ccf2e658ed30
+guid: 95d2f05e769c713408d4f7c0ec09bdb1
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8206215495639658449
-    second: nonono_0
+      213: -6747642786209830625
+    second: T1_0
   - first:
-      213: -8691410441220879482
-    second: nonono_1
+      213: 537148388550649708
+    second: T1_1
   - first:
-      213: -1277902422557077684
-    second: nonono_2
+      213: -3755516021829797718
+    second: T1_2
   - first:
-      213: 8375891663960046689
-    second: nonono_3
-  - first:
-      213: 7246847378713660987
-    second: nonono_4
-  - first:
-      213: 1893242726317339623
-    second: nonono_5
-  - first:
-      213: 5959989672833370443
-    second: nonono_6
-  - first:
-      213: 38263646738085981
-    second: nonono_7
+      213: 2297083168669722381
+    second: T1_3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -72,7 +60,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 7
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 300
+  spritePixelsToUnits: 450
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -119,115 +107,106 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: nonono_0
+      name: T1_0
       rect:
         serializedVersion: 2
-        x: 442
-        y: 0
-        width: 1555
-        height: 1792
+        x: 320
+        y: 601
+        width: 1469
+        height: 582
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 474, z: 0, w: 472}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: f2097103c7aad1e80800000000000000
-      internalID: -8206215495639658449
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: nonono_4
-      rect:
-        serializedVersion: 2
-        x: 980
-        y: 0
-        width: 111
-        height: 6
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b3ec2b5ab49f19460800000000000000
-      internalID: 7246847378713660987
+      spriteID: f196cb0f2ae8b52a0800000000000000
+      internalID: -6747642786209830625
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: nonono_5
+      name: T1_1
       rect:
         serializedVersion: 2
-        x: 1092
-        y: 0
-        width: 187
-        height: 5
+        x: 450
+        y: 531
+        width: 855
+        height: 426
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7e3bcbf8a36264a10800000000000000
-      internalID: 1893242726317339623
+      spriteID: c672c3b0d95547700800000000000000
+      internalID: 537148388550649708
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: nonono_6
+      name: T1_2
       rect:
         serializedVersion: 2
-        x: 1292
-        y: 0
-        width: 843
-        height: 6
+        x: 1232
+        y: 339
+        width: 915
+        height: 976
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b49ca32b70326b250800000000000000
-      internalID: 5959989672833370443
+      spriteID: aa8fb82631ab1ebc0800000000000000
+      internalID: -3755516021829797718
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: nonono_7
+      name: T1_3
       rect:
         serializedVersion: 2
-        x: 2136
-        y: 0
-        width: 264
-        height: 40
+        x: 1747
+        y: 339
+        width: 692
+        height: 837
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d5872af7590f78000800000000000000
-      internalID: 38263646738085981
+      spriteID: d076610b8f0e0ef10800000000000000
+      internalID: 2297083168669722381
       vertices: []
       indices: 
       edges: []
@@ -236,7 +215,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: a4f181666ac99d04eb92554c031cc48a
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -246,14 +225,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      nonono_0: -8206215495639658449
-      nonono_1: -8691410441220879482
-      nonono_2: -1277902422557077684
-      nonono_3: 8375891663960046689
-      nonono_4: 7246847378713660987
-      nonono_5: 1893242726317339623
-      nonono_6: 5959989672833370443
-      nonono_7: 38263646738085981
+      T1_0: -6747642786209830625
+      T1_1: 537148388550649708
+      T1_2: -3755516021829797718
+      T1_3: 2297083168669722381
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
