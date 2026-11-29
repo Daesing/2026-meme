@@ -58,33 +58,5 @@ public class MemePatternData : ScriptableObject
     [Tooltip("게임 오버 성적표에 표시될 탈락 한줄평")]
     [TextArea(2, 4)] public string failComment;
 
-    // --- Waves(WaveStep)로 이관된 설정 (기존 직렬화 데이터 및 단품 폴백 호환용으로 숨김 유지) ---
-    [HideInInspector, Min(0.01f)] public float spawnWeight = 1f;
-    [HideInInspector] public bool allowLeft = true;
-    [HideInInspector] public bool allowRight = true;
-    [HideInInspector] public bool allowCenter = true;
-
-    [HideInInspector] public bool useCustomPosition;
-    [HideInInspector] public Vector2 customObstacleSpawnPos;
-    [HideInInspector] public Vector2 customWarningSpawnPos;
-
-    [HideInInspector, SerializeField] private MemeFormationType formation = MemeFormationType.Single;
-    [HideInInspector, SerializeField, Min(1)] private int projectileCount = 1;
-    [HideInInspector, SerializeField] private float dualHeightSeparation = 2.4f;
-    [HideInInspector, SerializeField] private float fanTotalAngle = 35f;
-    [HideInInspector, SerializeField, Min(0f)] private float burstInterval = 0f;
-
-    [HideInInspector, SerializeField] private TrackingMode trackingMode = TrackingMode.None;
-    [HideInInspector, SerializeField, Min(0f)] private float homingDuration = 1.2f;
-    [HideInInspector, SerializeField, Min(0f)] private float turnSpeed = 160f;
-
-    public MemeFormationType Formation => formation;
-    public int ProjectileCount => Mathf.Max(1, projectileCount);
-    public float DualHeightSeparation => dualHeightSeparation;
-    public float FanTotalAngle => fanTotalAngle;
-    public float BurstInterval => Mathf.Max(0f, burstInterval);
     public float ProjectileScaleMultiplier => projectileScaleMultiplier > 0f ? projectileScaleMultiplier : 1f;
-    public TrackingMode TrackingMode => trackingMode;
-    public float HomingDuration => Mathf.Max(0f, homingDuration);
-    public float TurnSpeed => Mathf.Max(0f, turnSpeed);
 }

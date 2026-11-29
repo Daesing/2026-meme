@@ -61,6 +61,8 @@ public class MemeAttackSpawner : MonoBehaviour
     private const float ExclamationDimAlpha = 0.1f;
     private const int DefaultTrajectorySortingOrder = 15;
     private const float BurstRandomOffsetRange = 0.45f;
+    private const float DefaultDualHeightSeparation = 2.4f;
+    private const float DefaultFanSpreadAngle = 45f;
 
     private struct SpawnShot
     {
@@ -324,17 +326,17 @@ public class MemeAttackSpawner : MonoBehaviour
         float? spawnIntervalOverride = null,
         float? fanSpreadAngleOverride = null)
     {
-        TrackingMode effectiveTrackingMode = trackingModeOverride ?? pattern.TrackingMode;
+        TrackingMode effectiveTrackingMode = trackingModeOverride ?? TrackingMode.None;
         int effectiveProjectileCount = projectileCountOverride.HasValue
             ? Mathf.Max(1, projectileCountOverride.Value)
-            : pattern.ProjectileCount;
-        MemeFormationType effectiveFormation = formationOverride ?? pattern.Formation;
+            : 1;
+        MemeFormationType effectiveFormation = formationOverride ?? MemeFormationType.Single;
         float effectiveSpawnInterval = spawnIntervalOverride.HasValue
             ? Mathf.Max(0f, spawnIntervalOverride.Value)
-            : pattern.BurstInterval;
+            : 0f;
         float effectiveFanSpreadAngle = fanSpreadAngleOverride.HasValue
             ? Mathf.Clamp(fanSpreadAngleOverride.Value, 5f, 180f)
-            : pattern.FanTotalAngle;
+            : DefaultFanSpreadAngle;
         bool useStaggeredSpawn = effectiveSpawnInterval > 0f && effectiveProjectileCount > 1;
 
         List<SpawnShot> shots = new List<SpawnShot>();
@@ -520,41 +522,41 @@ public class MemeAttackSpawner : MonoBehaviour
             return;
         }
 
-        TrackingMode effectiveTrackingMode = trackingModeOverride ?? pattern.TrackingMode;
+        TrackingMode effectiveTrackingMode = trackingModeOverride ?? TrackingMode.None;
         int effectiveProjectileCount = projectileCountOverride.HasValue
             ? Mathf.Max(1, projectileCountOverride.Value)
-            : pattern.ProjectileCount;
-        MemeFormationType effectiveFormation = formationOverride ?? pattern.Formation;
+            : 1;
+        MemeFormationType effectiveFormation = formationOverride ?? MemeFormationType.Single;
         float effectiveSpawnInterval = spawnIntervalOverride.HasValue
             ? Mathf.Max(0f, spawnIntervalOverride.Value)
-            : pattern.BurstInterval;
+            : 0f;
         bool useStaggeredSpawn = effectiveSpawnInterval > 0f && effectiveProjectileCount > 1;
 
         switch (effectiveFormation)
         {
             case MemeFormationType.DualOpposite:
-                BuildDualOppositePlan(pattern, results, effectiveProjectileCount, overrideY);
+                BuildDualOppositePlan(results, effectiveProjectileCount, overrideY);
                 break;
 
             case MemeFormationType.DualParallel:
-                BuildDualParallelPlan(pattern, spawnType, results, effectiveProjectileCount, overrideY);
+                BuildDualParallelPlan(spawnType, results, effectiveProjectileCount, overrideY);
                 break;
 
             case MemeFormationType.FanSpread:
-                BuildFanSpreadPlan(pattern, spawnType, results, overrideSide, overrideY, effectiveTrackingMode, effectiveProjectileCount, fanSpreadAngleOverride);
+                BuildFanSpreadPlan(spawnType, results, overrideY, effectiveTrackingMode, effectiveProjectileCount, fanSpreadAngleOverride);
                 break;
 
             case MemeFormationType.Single:
             default:
             {
-                ResolvePositions(pattern, spawnType, out Vector3 spawnPos, out Vector3 warningPos, overrideSide, overrideY);
+                ResolveDefaultPositions(spawnType, out Vector3 spawnPos, out Vector3 warningPos, overrideY);
                 for (int i = 0; i < effectiveProjectileCount; i++)
                 {
                     Vector3 shotSpawnPos = spawnPos;
                     Vector3 shotWarningPos = warningPos;
                     bool showExclamation = useStaggeredSpawn || i == 0;
 
-                    if (i > 0 && !pattern.useCustomPosition && !overrideY.HasValue)
+                    if (i > 0 && !overrideY.HasValue)
                     {
                         shotSpawnPos = ApplyBurstOffset(spawnPos, spawnType);
                         shotWarningPos = ResolveWarningPositionForSpawn(shotSpawnPos, spawnType);
@@ -586,10 +588,10 @@ public class MemeAttackSpawner : MonoBehaviour
         }
     }
 
-    private void BuildDualOppositePlan(MemePatternData pattern, List<SpawnShot> results, int count, float? overrideY = null)
+    private void BuildDualOppositePlan(List<SpawnShot> results, int count, float? overrideY = null)
     {
         int shotCount = Mathf.Max(1, count);
-        float separation = Mathf.Abs(pattern.DualHeightSeparation);
+        float separation = DefaultDualHeightSeparation;
         float leftY = 0f;
         float rightY = 0f;
 
@@ -627,11 +629,11 @@ public class MemeAttackSpawner : MonoBehaviour
         }
     }
 
-    private void BuildDualParallelPlan(MemePatternData pattern, MemeSpawnType spawnType, List<SpawnShot> results, int count, float? overrideY = null)
+    private void BuildDualParallelPlan(MemeSpawnType spawnType, List<SpawnShot> results, int count, float? overrideY = null)
     {
         int shotCount = Mathf.Max(1, count);
-        MemeSpawnType horizontalType = ResolveHorizontalSpawnType(pattern, spawnType);
-        float separation = Mathf.Abs(pattern.DualHeightSeparation);
+        MemeSpawnType horizontalType = ResolveHorizontalSpawnType(spawnType);
+        float separation = DefaultDualHeightSeparation;
 
         float spawnX = horizontalType == MemeSpawnType.Left ? leftSpawnX : rightSpawnX;
         float warningX = horizontalType == MemeSpawnType.Left ? leftWarningX : rightWarningX;
@@ -659,18 +661,16 @@ public class MemeAttackSpawner : MonoBehaviour
     }
 
     private void BuildFanSpreadPlan(
-        MemePatternData pattern,
         MemeSpawnType spawnType,
         List<SpawnShot> results,
-        bool overrideSide = false,
         float? overrideY = null,
         TrackingMode? trackingModeOverride = null,
         int? projectileCountOverride = null,
         float? fanSpreadAngleOverride = null)
     {
-        ResolvePositions(pattern, spawnType, out Vector3 spawnPos, out Vector3 warningPos, overrideSide, overrideY);
+        ResolveDefaultPositions(spawnType, out Vector3 spawnPos, out Vector3 warningPos, overrideY);
 
-        TrackingMode effectiveTrackingMode = trackingModeOverride ?? pattern.TrackingMode;
+        TrackingMode effectiveTrackingMode = trackingModeOverride ?? TrackingMode.None;
         Vector2 baseDirection = GetBaseDirection(spawnType);
         if (effectiveTrackingMode == TrackingMode.AimAtPlayerOnSpawn
             && TryGetAimDirectionToPlayer(spawnPos, out Vector2 aimedDirection))
@@ -680,10 +680,10 @@ public class MemeAttackSpawner : MonoBehaviour
         float baseAngleDeg = Mathf.Atan2(baseDirection.y, baseDirection.x) * Mathf.Rad2Deg;
         int count = projectileCountOverride.HasValue
             ? Mathf.Max(1, projectileCountOverride.Value)
-            : pattern.ProjectileCount;
+            : 1;
         float totalFanAngle = fanSpreadAngleOverride.HasValue
             ? Mathf.Clamp(fanSpreadAngleOverride.Value, 5f, 180f)
-            : pattern.FanTotalAngle;
+            : DefaultFanSpreadAngle;
         float halfFanAngle = totalFanAngle * 0.5f;
 
         for (int i = 0; i < count; i++)
@@ -723,7 +723,7 @@ public class MemeAttackSpawner : MonoBehaviour
         int count = shots.Count;
         float totalFanAngle = fanSpreadAngleOverride.HasValue
             ? Mathf.Clamp(fanSpreadAngleOverride.Value, 5f, 180f)
-            : pattern.FanTotalAngle;
+            : DefaultFanSpreadAngle;
         float halfFanAngle = totalFanAngle * 0.5f;
 
         for (int i = 0; i < count; i++)
@@ -772,21 +772,11 @@ public class MemeAttackSpawner : MonoBehaviour
         upperY = lowerY + separation;
     }
 
-    private MemeSpawnType ResolveHorizontalSpawnType(MemePatternData pattern, MemeSpawnType requestedType)
+    private MemeSpawnType ResolveHorizontalSpawnType(MemeSpawnType requestedType)
     {
         if (requestedType == MemeSpawnType.Left || requestedType == MemeSpawnType.Right)
         {
             return requestedType;
-        }
-
-        if (pattern.allowLeft && !pattern.allowRight)
-        {
-            return MemeSpawnType.Left;
-        }
-
-        if (pattern.allowRight && !pattern.allowLeft)
-        {
-            return MemeSpawnType.Right;
         }
 
         return Random.value < 0.5f ? MemeSpawnType.Left : MemeSpawnType.Right;
@@ -1624,24 +1614,6 @@ public class MemeAttackSpawner : MonoBehaviour
         float minY = Mathf.Min(horizontalMinY, horizontalMaxY);
         float maxY = Mathf.Max(horizontalMinY, horizontalMaxY);
         return Mathf.Lerp(minY, maxY, Mathf.Clamp01(normalizedHeight));
-    }
-
-    private void ResolvePositions(
-        MemePatternData pattern,
-        MemeSpawnType spawnType,
-        out Vector3 spawnPos,
-        out Vector3 warningPos,
-        bool overrideSide = false,
-        float? overrideY = null)
-    {
-        if (pattern != null && pattern.useCustomPosition && !overrideSide && !overrideY.HasValue)
-        {
-            spawnPos = new Vector3(pattern.customObstacleSpawnPos.x, pattern.customObstacleSpawnPos.y, 0f);
-            warningPos = new Vector3(pattern.customWarningSpawnPos.x, pattern.customWarningSpawnPos.y, 0f);
-            return;
-        }
-
-        ResolveDefaultPositions(spawnType, out spawnPos, out warningPos, overrideY);
     }
 
     private void ResolveDefaultPositions(MemeSpawnType spawnType, out Vector3 spawnPos, out Vector3 warningPos, float? overrideY = null)

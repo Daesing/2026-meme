@@ -15,7 +15,6 @@
 - `Assets/Scripts/HitFeelController.cs`
 - `Assets/Scripts/PlayerBoxController.cs`
 - `Assets/Scripts/AudioManager.cs`
-- `Assets/Scripts/CameraFollow2D.cs`
 - `Assets/Scripts/UI/ResultReportUI.cs`
 
 ### `Assets/Prefabs/`
@@ -27,7 +26,7 @@
 ### 기타 주요 폴더 (참고)
 - `Assets/Patterns/` — `MemePatternData` ScriptableObject 에셋 (`UmmPattern.asset`, `YahoPattern.asset`)
 - `Assets/Scenes/` — `Main.unity`
-- `Assets/Editor/` — 에디터 셋업 툴 및 프로퍼티 드로어 (`MemeSetupTool.cs`, `ResultReportUITool.cs`, `MemeWaveStepDrawer.cs`)
+- `Assets/Editor/` — 에디터 셋업 툴 (`MemeSetupTool.cs`, `ResultReportUITool.cs`)
 - `Assets/Scripts/Editor/` — 에디터 전용 커스텀 인스펙터 (`MemeWaveDataEditor.cs`)
 
 ---
@@ -45,7 +44,7 @@
 - **`MemePatternData`** (`Assets/Scripts/MemePatternData.cs`)
   - 장애물 본체 스펙과 효과음을 정의하는 `ScriptableObject` (`CreateAssetMenu: MemeGame/Meme Pattern`)입니다.
   - 인스펙터 노출 데이터: 장애물 프리팹/비주얼/스케일(`obstaclePrefab`, `overrideSprite`, `overrideMaterial`, `projectileScaleMultiplier`), 기본 이동 속도(`moveSpeed`), 경고 설정(`warningStyle` [`WarningStyle`: `Exclamation` / `Trajectory` / `Both`], `warningDuration` [0 이하이면 스포너 기본값 사용], `trajectoryThickness`, `trajectoryColor`, `blinkCount`), 출력 시 효과음(`warningSfx`, `warningSoundVolume` [미지정 시 `AudioManager` 기본 경고 SFX 폴백], `attackSfx`, `soundVolume`), 성적표 정보(`memeTitle`, `failComment`).
-  - `Waves`(`WaveStep`)로 이관된 스폰 위치/가중치(`spawnWeight`, `allowLeft`, `allowRight`, `allowCenter`, `useCustomPosition`, `customObstacleSpawnPos`, `customWarningSpawnPos`), 출력 개수/포메이션(`formation`, `projectileCount`, `dualHeightSeparation`, `fanTotalAngle`, `burstInterval`), 추적 설정(`trackingMode`, `homingDuration`, `turnSpeed`)은 기존 직렬화 데이터와 단품 폴백 호환을 유지한 채 `[HideInInspector]`로 숨김 처리되어 있습니다.
+  - 스폰 위치·개수·포메이션·추적 설정은 모두 `MemeWaveData.WaveStep`에서 관리하며, 이전 단품 모드 레거시 필드는 제거되었습니다(`WarningStyle`, `MemeFormationType`, `TrackingMode` enum 정의는 유지).
 
 - **`MemeWaveData`** (`Assets/Scripts/MemeWaveData.cs`)
   - 기존 단품 `MemePatternData` 에셋을 조합해 '세트 코스요리' 형태의 웨이브를 정의하는 `ScriptableObject` (`CreateAssetMenu: MemeGame/Meme Wave Data`)입니다.
@@ -56,7 +55,7 @@
     2. `2. 스폰 위치 (Spawn)`: `spawnSide`(`Spawn Side`, `[FormerlySerializedAs("spawnSideOverride")]`), `useRandomHeight`(`Use Random Height`), `height`(`Height (0~1)`, `[FormerlySerializedAs("normalizedHeight")]`)
     3. `3. 개수 및 포메이션 (Formation)`: `count`(`Count`, 기본값 1, `[FormerlySerializedAs("projectileCountOverride")]`), `spawnInterval`(`Spawn Interval`, 기본값 `0f`, `0f`이면 `count`만큼 동시 발사, `0f` 초과 시 `count > 1`에서 해당 초 간격으로 1발씩 순차 연사), `formation`(`Formation`, `[FormerlySerializedAs("formationOverride")]`), `fanSpreadAngle`(`Fan Spread Angle`, `[Range(5f, 180f)]`, 기본값 `45f`, `FanSpread` 포메이션 시 부채꼴 전체 각도)
     4. `4. 플레이어 추적 (Tracking)`: `trackingMode`(`Tracking Mode`, 기본값 `TrackingMode.None`, `[FormerlySerializedAs("trackingModeOverride")]`), `homingDuration`(`Homing Duration`, 기본값 1.2f, `[FormerlySerializedAs("homingDurationOverride")]`), `turnSpeed`(`Turn Speed`, 기본값 160f, `[FormerlySerializedAs("turnSpeedOverride")]`)
-  - 커스텀 인스펙터(`Assets/Scripts/Editor/MemeWaveDataEditor.cs`): `MemeWaveData` 전용 `[CustomEditor]`로 `steps` 리스트를 Unity 기본 `ReorderableList`의 파란색 포커스/선택 하이라이트 박스 없이 깔끔한 일반 패널(`helpBox`)과 구분선으로 직접 렌더링합니다. 각 스텝 헤더에 `Step N - [연결된 Pattern 이름]` 형식의 `Foldout` 제목, 순서 이동(`▲`/`▼`), `+ 스텝 추가` / `삭제` 버튼을 제공하며, `useRandomHeight` 체크 시 `height`를, `count <= 1`일 때 `spawnInterval`을, `trackingMode != HomingForDuration`일 때 `homingDuration`/`turnSpeed`를 비활성화 표시하고, `formation == FanSpread`일 때만 `fanSpreadAngle` 슬라이더를 조건부 노출합니다. (`Assets/Editor/MemeWaveStepDrawer.cs`도 동일한 직접 설정 필드 구조와 동기화되어 있습니다.)
+  - 커스텀 인스펙터(`Assets/Scripts/Editor/MemeWaveDataEditor.cs`): `MemeWaveData` 전용 `[CustomEditor]`로 `steps` 리스트를 Unity 기본 `ReorderableList`의 파란색 포커스/선택 하이라이트 박스 없이 깔끔한 일반 패널(`helpBox`)과 구분선으로 직접 렌더링합니다. 각 스텝 헤더에 `Step N - [연결된 Pattern 이름]` 형식의 `Foldout` 제목, 순서 이동(`▲`/`▼`), `+ 스텝 추가` / `삭제` 버튼을 제공하며, `useRandomHeight` 체크 시 `height`를, `count <= 1`일 때 `spawnInterval`을, `trackingMode != HomingForDuration`일 때 `homingDuration`/`turnSpeed`를 비활성화 표시하고, `formation == FanSpread`일 때만 `fanSpreadAngle` 슬라이더를 조건부 노출합니다.
 
 - **`MemeAttackSpawner`** (`Assets/Scripts/MemeAttackSpawner.cs`)
   - **웨이브 전용 코디네이터(`Waves`)**: 단품 패턴 모드(`patterns`, `orderMode`), 중복 타이밍(`warningDuration`, `spawnInterval`), 구형 궤적 두께(`trajectoryWidth`), `Center` 스폰 좌표(`centerSpawnPosition`, `centerRandomOffsetX`) 및 로컬 `AudioSource` 없이 `waves` 전용으로만 동작합니다. 인스펙터 핵심 설정 항목은 **`Waves`**(`waves`), **`Score Difficulty Scaling`**(`enableScoreDifficultyScaling`, `maxDifficultyScore`, `minPostWaveDelayScale`, `minPostWaveDelay`, `maxDifficultySpeedMultiplier`), **`Timing`**(`initialDelay`, `repeatSpawn`), **`Warning Indicator`**(`warningPrefab`, `trajectoryWarningPrefab`, `minTrajectoryScaleY`, `maxTrajectoryScaleY`, `leftWarningX`, `rightWarningX`, `warningOffsetY`, `warningBlinkCount`, `warningTextColor`, `warningTextMinAlpha`, `warningTextMaxAlpha`, `warningFontSize`, `warningSortingOrder`), **`Spawn Positions`**(`leftSpawnX`, `rightSpawnX`, `horizontalMinY`, `horizontalMaxY`)로 구성됩니다.
@@ -68,7 +67,7 @@
   - 스포너(`MemeAttackSpawner`)로부터 속도·방향·스케일·추적 설정을 주입받아 이동, 화면 이탈(`offScreenLimitX`, `offScreenMinY`) 시 자동 파괴, 플레이어 충돌 감지만을 수행하는 순수 장애물 실행기입니다. (기존 `Warning Reference`, `Horizontal Dash`, `Center Lunge` 레거시 필드 및 개별 이동/스케일 확대 분기 제거됨)
   - `MemePatternData.TrackingMode`에 따른 추적 이동을 지원합니다(`None`: 주입 방향 또는 `MemeSpawnType` 기본 방향 직선 이동, `AimAtPlayerOnSpawn`: 스폰/조준 시점의 플레이어 위치를 향한 정규화 벡터로 직선 발사 및 `Trajectory` 경고선 각도 동기화, `HomingForDuration`: 발사 후 `homingDuration` 동안 `Quaternion.RotateTowards`로 초당 최대 `turnSpeed`(deg/sec) 한도 내에서 플레이어 방향으로 회전 추적 후 마지막 진행 방향으로 직진하여 화면 밖 이탈·파괴).
   - 원본 `MemePatternData` 참조(`SourcePattern`)를 보유하여 피격 시 탈락 주범 정보를 전달하며, `SetTargetPlayer(Transform)`로 스포너로부터 플레이어 `Transform`을 주입받습니다.
-  - 스포너에서 속도 배율(`speedMultiplier`)과 좌표를 깔끔하게 전달할 수 있도록 `Initialize(..., float baseMoveSpeed, float speedMultiplier, ...)` 오버로드 및 `SetSpawnPosition`, `SetSpawnCoordinates`, `ApplySpeedMultiplier` 보조 메서드를 제공합니다.
+  - 스포너에서 속도 배율(`speedMultiplier`), 이동 방향, 스케일 배율, 콜백 및 원본 패턴을 한 번에 전달할 수 있도록 단일 `Initialize(type, baseMoveSpeed, speedMultiplier, moveDirection, scaleMultiplier, onAttackBegin, sourcePattern)` 메서드를 제공합니다.
   - `SpriteRenderer`, `BoxCollider2D`(Trigger), `Rigidbody2D`(Kinematic)를 요구하며, 플레이어 충돌 감지 시 정적 이벤트 `OnPlayerHit` 및 `UnityEvent`를 발행합니다.
 
 - **`HitFeelController`** (`Assets/Scripts/HitFeelController.cs`)
@@ -81,8 +80,7 @@
 
 ### 보조 시스템 스크립트
 - **`PlayerBoxController`** (`Assets/Scripts/PlayerBoxController.cs`): 2D 플레이어 좌우 이동(`A`/`D`)과 다단 점프(`W`/`Space`, `maxJumps`), `BoxCastAll` 기반 지면 판정, `SetInputEnabled(bool)`을 통한 게임 오버 시 입력 차단을 담당합니다.
-- **`AudioManager`** (`Assets/Scripts/AudioManager.cs`): 싱글톤(`AudioManager.Instance`, `DontDestroyOnLoad`)으로 초기화(`Awake`) 시 `bgmSource.playOnAwake = false` 및 `bgmSource.Stop()`을 강제하여 타이틀 화면에서 BGM 자동 재생을 방지하며, 외부에서 명시적으로 호출할 때만 BGM(`PlayBGM`, `Time.unscaledDeltaTime` 기반 페이드 전환 `PlayBgm`, 기본 BGM 복귀 `RestoreMainBgm`, 재시작 시 초기화 `ResetBgmOnRestart`, 정지/페이드아웃 `StopBgm`, 기본 BGM 처음부터 재시작 `RestartMainBgm`) 및 공통 SFX(`PlayWarningSFX`, `PlayJumpSFX`, `PlayHitSFX`, `PlayGameOverSfx`, `PlaySFX`) 재생을 담당합니다.
-- **`CameraFollow2D`** (`Assets/Scripts/CameraFollow2D.cs`): Orthographic 2D 카메라가 `target`을 지정된 `offset`으로 추적하도록 처리합니다.
+- **`AudioManager`** (`Assets/Scripts/AudioManager.cs`): 싱글톤(`AudioManager.Instance`, `DontDestroyOnLoad`)으로 초기화(`Awake`) 시 `bgmSource.playOnAwake = false` 및 `bgmSource.Stop()`을 강제하여 타이틀 화면에서 BGM 자동 재생을 방지하며, 외부에서 명시적으로 호출할 때만 BGM(`Time.unscaledDeltaTime` 기반 페이드 전환 `PlayBgm`, 기본 BGM 복귀 `RestoreMainBgm`, 정지/페이드아웃 `StopBgm`, 기본 BGM 처음부터 재시작 `RestartMainBgm`) 및 공통 SFX(`PlayWarningSFX`, `PlayJumpSFX`, `PlayHitSFX`, `PlayGameOverSfx`, `PlaySFX`) 재생을 담당합니다.
 
 ### 이벤트 및 데이터 흐름 요약
 1. `MemeAttackSpawner` → 점수 해금 조건(`minUnlockScore`) 기반 `MemeWaveData` 셔플백 선택 → 각 `WaveStep`의 타이밍(`delay`)·스폰 방향(`spawnSide`)·높이(`useRandomHeight`/`height`)·개수/포메이션(`count`/`formation`)·추적(`trackingMode`)·점수 난이도 속도 배율 직접 적용 → 경고 연출(`WarningTrajectory` / `WarningMark`) → `MemeAttackObstacle` 스폰 및 `SourcePattern` 주입

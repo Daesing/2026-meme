@@ -355,10 +355,6 @@ public static class MemeSetupTool
         pattern.overrideMaterial = obstacleMaterial;
         pattern.attackSfx = attackClip;
         pattern.soundVolume = 1f;
-        pattern.spawnWeight = 1f;
-        pattern.allowLeft = true;
-        pattern.allowRight = true;
-        pattern.allowCenter = true;
 
         EditorUtility.SetDirty(pattern);
         return pattern;

@@ -65,31 +65,6 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    public void PlayBGM(AudioClip clip, float volume = 1f)
-    {
-        if (clip == null)
-        {
-            return;
-        }
-
-        EnsureAudioSources();
-        StopBgmFadeRoutine();
-
-        float clampedVolume = Mathf.Clamp01(volume);
-        targetBgmVolume = clampedVolume;
-
-        if (bgmSource.clip == clip && bgmSource.isPlaying)
-        {
-            bgmSource.volume = clampedVolume;
-            return;
-        }
-
-        bgmSource.clip = clip;
-        bgmSource.loop = true;
-        bgmSource.volume = clampedVolume;
-        bgmSource.Play();
-    }
-
     public void PlayBgm(AudioClip clip, float fadeDuration = 0.4f)
     {
         if (clip == null)
@@ -129,30 +104,6 @@ public class AudioManager : MonoBehaviour
     public void RestoreMainBgm(float fadeDuration = 0.4f)
     {
         PlayBgm(mainBgm, fadeDuration);
-    }
-
-    public void ResetBgmOnRestart(float fadeDuration = 0.2f)
-    {
-        if (mainBgm == null)
-        {
-            return;
-        }
-
-        EnsureAudioSources();
-
-        bool isPlayingMainBgm = bgmFadeRoutine == null && bgmSource.clip == mainBgm && bgmSource.isPlaying;
-        bool isFadingToMainBgm = bgmFadeRoutine != null && pendingBgmClip == mainBgm;
-        if (isPlayingMainBgm || isFadingToMainBgm)
-        {
-            return;
-        }
-
-        RestoreMainBgm(fadeDuration);
-    }
-
-    public void StopBGM()
-    {
-        StopBgm(0f);
     }
 
     public void StopBgm(float fadeDuration = 0f)

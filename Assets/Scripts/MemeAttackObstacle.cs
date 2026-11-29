@@ -79,33 +79,6 @@ public class MemeAttackObstacle : MonoBehaviour
         turnSpeedOverride = turnSpeed;
     }
 
-    public void SetSpawnPosition(Vector3 position)
-    {
-        transform.position = position;
-    }
-
-    public void SetSpawnCoordinates(float? x = null, float? y = null)
-    {
-        Vector3 pos = transform.position;
-        if (x.HasValue)
-        {
-            pos.x = x.Value;
-        }
-
-        if (y.HasValue)
-        {
-            pos.y = y.Value;
-        }
-
-        transform.position = pos;
-    }
-
-    public void ApplySpeedMultiplier(float speedMultiplier)
-    {
-        float effectiveMultiplier = speedMultiplier > 0f ? speedMultiplier : 1f;
-        activeMoveSpeed = Mathf.Max(0f, activeMoveSpeed * effectiveMultiplier);
-    }
-
     public bool TryGetCurrentColliderBounds(out Vector3 boundsCenter, out Vector3 boundsSize)
     {
         Collider2D col = ObstacleCollider;
@@ -382,28 +355,10 @@ public class MemeAttackObstacle : MonoBehaviour
         }
     }
 
-    public void Initialize(MemeSpawnType type, float moveSpeed, Action onAttackBegin = null, MemePatternData sourcePattern = null)
-    {
-        Initialize(type, moveSpeed, Vector2.zero, 1f, onAttackBegin, sourcePattern);
-    }
-
     public void Initialize(
         MemeSpawnType type,
         float baseMoveSpeed,
         float speedMultiplier,
-        Vector2 moveDirection,
-        float scaleMultiplier = 1f,
-        Action onAttackBegin = null,
-        MemePatternData sourcePattern = null)
-    {
-        float effectiveSpeedMultiplier = speedMultiplier > 0f ? speedMultiplier : 1f;
-        float finalMoveSpeed = Mathf.Max(0f, baseMoveSpeed) * effectiveSpeedMultiplier;
-        Initialize(type, finalMoveSpeed, moveDirection, scaleMultiplier, onAttackBegin, sourcePattern);
-    }
-
-    public void Initialize(
-        MemeSpawnType type,
-        float moveSpeed,
         Vector2 moveDirection,
         float scaleMultiplier = 1f,
         Action onAttackBegin = null,
@@ -416,18 +371,19 @@ public class MemeAttackObstacle : MonoBehaviour
             SourcePattern = sourcePattern;
         }
 
+        float effectiveSpeedMultiplier = speedMultiplier > 0f ? speedMultiplier : 1f;
         spawnType = type;
-        activeMoveSpeed = Mathf.Max(0f, moveSpeed);
+        activeMoveSpeed = Mathf.Max(0f, baseMoveSpeed) * effectiveSpeedMultiplier;
         activeScaleMultiplier = scaleMultiplier > 0f ? scaleMultiplier : 1f;
         bool hasExplicitDirection = moveDirection.sqrMagnitude > 0.0001f;
         activeMoveDirection = hasExplicitDirection ? moveDirection.normalized : GetDefaultDirection(spawnType);
-        activeTrackingMode = trackingModeOverride ?? (SourcePattern != null ? SourcePattern.TrackingMode : TrackingMode.None);
+        activeTrackingMode = trackingModeOverride ?? TrackingMode.None;
         activeHomingDuration = homingDurationOverride.HasValue
             ? Mathf.Max(0f, homingDurationOverride.Value)
-            : (SourcePattern != null ? SourcePattern.HomingDuration : 0f);
+            : 0f;
         activeTurnSpeed = turnSpeedOverride.HasValue
             ? Mathf.Max(0f, turnSpeedOverride.Value)
-            : (SourcePattern != null ? SourcePattern.TurnSpeed : 0f);
+            : 0f;
         homingElapsed = 0f;
 
         if (activeTrackingMode != TrackingMode.None)
