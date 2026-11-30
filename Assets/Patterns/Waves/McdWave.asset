@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00b60cf8c72a49c4a890b058e08e9974, type: 3}
+  m_Name: McdWave
+  m_EditorClassIdentifier: Assembly-CSharp::MemeWaveData
+  waveName: "\uBBF8\uB098\uBBF8\uAC38\uB8E8"
+  minUnlockScore: 0
+  weight: 1
+  postWaveDelay: 1.2
+  waveBgm: {fileID: 8300000, guid: 1e802212908e4d54e839029742a44786, type: 3}
+  restoreMainBgmOnEnd: 1
+  steps:
+  - pattern: {fileID: 11400000, guid: bb3c4b5389d24375af0a25e2b4826bd9, type: 2}
+    delay: 5
+    speedMultiplier: 1
+    spawnSide: 0
+    useRandomHeight: 1
+    height: 0
+    count: 1
+    spawnInterval: 0
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 1
+    homingDuration: 1.2
+    turnSpeed: 160
+  - pattern: {fileID: 11400000, guid: 5be1ecafe0834136b3db5495b5859ba6, type: 2}
+    delay: 7
+    speedMultiplier: 1
+    spawnSide: 3
+    useRandomHeight: 0
+    height: 0.5
+    count: 1
+    spawnInterval: 0
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 0
+    homingDuration: 1.2
+    turnSpeed: 160
