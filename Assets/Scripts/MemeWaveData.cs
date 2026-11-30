@@ -100,12 +100,16 @@ public class MemeWaveData : ScriptableObject
     [Tooltip("체크 시 이 웨이브가 끝난 뒤 기본 mainBgm으로 복귀합니다. 해제 시 다음 테마 BGM이 나올 때까지 유지됩니다.")]
     [SerializeField] private bool restoreMainBgmOnEnd = false;
 
+    [Tooltip("체크 시 이 웨이브 실행 동안 메인 BGM을 일시 정지하고, 웨이브가 끝나면 쇼츠 트랙을 정지한 뒤 메인 BGM을 재개합니다.")]
+    [SerializeField] private bool muteMainBgmDuringWave = false;
+
     [Header("코스 출격 단계")]
     [Tooltip("웨이브 내에서 순차/동시 출격할 단품 패턴 단계 목록")]
     public List<WaveStep> steps = new List<WaveStep>();
 
     public AudioClip WaveBgm => waveBgm;
     public bool RestoreMainBgmOnEnd => restoreMainBgmOnEnd;
+    public bool MuteMainBgmDuringWave => muteMainBgmDuringWave;
 
     public bool HasValidStep()
     {

@@ -51,6 +51,8 @@ public class MemePatternData : ScriptableObject
     [Tooltip("장애물 발사(출격) 시 재생할 패턴 전용 효과음(SFX)")]
     public AudioClip attackSfx;
     [Range(0f, 1f)] public float soundVolume = 1f;
+    [Tooltip("체크 시 일반 중첩 SFX 대신 쇼츠 단일 채널(AudioManager.PlayShortsClip)로 이전 곡을 즉시 정지하고 새 곡을 재생합니다.")]
+    [SerializeField] private bool playAsShortsTrack = false;
 
     [Header("Report Card")]
     [Tooltip("게임 오버 성적표에 표시될 밈 이름")]
@@ -76,6 +78,8 @@ public class MemePatternData : ScriptableObject
     [Tooltip("나온 상태로 멈춰 있을 시간(초)")]
     [SerializeField, Min(0f)] private float peekHoldDuration = 2.5f;
 
+    public AudioClip AttackSfx => attackSfx;
+    public bool PlayAsShortsTrack => playAsShortsTrack;
     public float ProjectileScaleMultiplier => projectileScaleMultiplier > 0f ? projectileScaleMultiplier : 1f;
     public bool IsHealItem => isHealItem;
     public int HealAmount => Mathf.Max(1, healAmount);

@@ -491,6 +491,23 @@ public class MemeAttackObstacle : MonoBehaviour
         UpdateAttackPhase();
     }
 
+    public void PlaySpawnAttackSfx()
+    {
+        if (SourcePattern == null || SourcePattern.AttackSfx == null || AudioManager.Instance == null)
+        {
+            return;
+        }
+
+        if (SourcePattern.PlayAsShortsTrack)
+        {
+            AudioManager.Instance.PlayShortsClip(SourcePattern.AttackSfx, SourcePattern.soundVolume);
+        }
+        else
+        {
+            AudioManager.Instance.PlaySFX(SourcePattern.AttackSfx, SourcePattern.soundVolume);
+        }
+    }
+
     private void BeginAttack()
     {
         if (isAttacking)

@@ -12,12 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00b60cf8c72a49c4a890b058e08e9974, type: 3}
   m_Name: PersonWave
   m_EditorClassIdentifier: Assembly-CSharp::MemeWaveData
-  waveName: "\uBBF8\uB098\uBBF8\uAC38\uB8E8"
+  waveName: "\uC778\uAC04"
   minUnlockScore: 0
   weight: 1
   postWaveDelay: 1.2
   waveBgm: {fileID: 8300000, guid: 1e802212908e4d54e839029742a44786, type: 3}
   restoreMainBgmOnEnd: 1
+  muteMainBgmDuringWave: 0
   steps:
   - pattern: {fileID: 11400000, guid: 3a161135dabf4112b4cb0d9972e92439, type: 2}
     delay: 7
@@ -45,7 +46,7 @@ MonoBehaviour:
     trackingMode: 1
     homingDuration: 1.2
     turnSpeed: 160
-  - pattern: {fileID: 0}
+  - pattern: {fileID: 11400000, guid: 8ea498dee6e58454ebdf473ccf03ee2b, type: 2}
     delay: 0
     speedMultiplier: 1
     spawnSide: 3

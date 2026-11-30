@@ -370,7 +370,13 @@ public class MemeAttackSpawner : MonoBehaviour
             yield break;
         }
 
-        if (wave.WaveBgm != null && AudioManager.Instance != null)
+        bool mutedMainBgm = false;
+        if (wave.MuteMainBgmDuringWave && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PauseMainBgmForWave();
+            mutedMainBgm = true;
+        }
+        else if (wave.WaveBgm != null && AudioManager.Instance != null)
         {
             AudioManager.Instance.PlayBgm(wave.WaveBgm);
         }
@@ -414,7 +420,11 @@ public class MemeAttackSpawner : MonoBehaviour
             yield return null;
         }
 
-        if (wave.RestoreMainBgmOnEnd && AudioManager.Instance != null)
+        if (mutedMainBgm && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.ResumeMainBgmAfterWave();
+        }
+        else if (wave.RestoreMainBgmOnEnd && AudioManager.Instance != null)
         {
             AudioManager.Instance.RestoreMainBgm();
         }
@@ -971,10 +981,8 @@ public class MemeAttackSpawner : MonoBehaviour
         instance.SetTrackingModeOverride(trackingModeOverride, homingDurationOverride, turnSpeedOverride);
         instance.ApplyVisualOverride(pattern.overrideSprite, pattern.overrideMaterial);
 
-        AudioClip attackSfx = pattern.attackSfx;
-        float volume = pattern.soundVolume;
         System.Action onAttackBegin = playSfx
-            ? () => AudioManager.Instance?.PlaySFX(attackSfx, volume)
+            ? (System.Action)instance.PlaySpawnAttackSfx
             : null;
 
         MemeSpawnType effectiveSpawnType = pattern.IsPeekRetreat

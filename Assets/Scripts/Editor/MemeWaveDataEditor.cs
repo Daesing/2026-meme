@@ -11,6 +11,7 @@ public class MemeWaveDataEditor : Editor
     private SerializedProperty postWaveDelayProp;
     private SerializedProperty waveBgmProp;
     private SerializedProperty restoreMainBgmOnEndProp;
+    private SerializedProperty muteMainBgmDuringWaveProp;
     private SerializedProperty stepsProp;
 
     private GUIStyle stepFoldoutStyle;
@@ -80,6 +81,7 @@ public class MemeWaveDataEditor : Editor
         postWaveDelayProp = serializedObject.FindProperty("postWaveDelay");
         waveBgmProp = serializedObject.FindProperty("waveBgm");
         restoreMainBgmOnEndProp = serializedObject.FindProperty("restoreMainBgmOnEnd");
+        muteMainBgmDuringWaveProp = serializedObject.FindProperty("muteMainBgmDuringWave");
         stepsProp = serializedObject.FindProperty("steps");
     }
 
@@ -103,6 +105,7 @@ public class MemeWaveDataEditor : Editor
         DrawPropertyIfFound(postWaveDelayProp);
         DrawPropertyIfFound(waveBgmProp);
         DrawPropertyIfFound(restoreMainBgmOnEndProp);
+        DrawPropertyIfFound(muteMainBgmDuringWaveProp);
 
         EditorGUILayout.Space(10f);
         DrawStepsSection();

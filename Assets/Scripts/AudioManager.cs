@@ -11,6 +11,7 @@ public class AudioManager : MonoBehaviour
     [Header("Audio Sources")]
     [SerializeField] private AudioSource bgmSource;
     [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioSource shortsSource;
 
     [Header("BGM")]
     [SerializeField] private AudioClip mainBgm;
@@ -29,6 +30,7 @@ public class AudioManager : MonoBehaviour
 
     public AudioSource BgmSource => bgmSource;
     public AudioSource SfxSource => sfxSource;
+    public AudioSource ShortsSource => shortsSource;
 
     private void Awake()
     {
@@ -49,6 +51,8 @@ public class AudioManager : MonoBehaviour
         EnsureAudioSources();
         bgmSource.playOnAwake = false;
         bgmSource.Stop();
+        shortsSource.playOnAwake = false;
+        shortsSource.Stop();
     }
 
     private void OnDisable()
@@ -109,6 +113,7 @@ public class AudioManager : MonoBehaviour
     public void StopBgm(float fadeDuration = 0f)
     {
         StopBgmFadeRoutine();
+        StopShortsTrack();
 
         float defaultVolume = Mathf.Clamp01(bgmVolume);
         targetBgmVolume = defaultVolume;
@@ -131,6 +136,7 @@ public class AudioManager : MonoBehaviour
     public void RestartMainBgm()
     {
         StopBgmFadeRoutine();
+        StopShortsTrack();
 
         if (mainBgm == null)
         {
@@ -148,6 +154,62 @@ public class AudioManager : MonoBehaviour
         bgmSource.volume = defaultVolume;
         bgmSource.time = 0f;
         bgmSource.Play();
+    }
+
+    public void PauseMainBgmForWave()
+    {
+        EnsureAudioSources();
+
+        if (bgmFadeRoutine != null)
+        {
+            AudioClip targetClip = pendingBgmClip;
+            StopBgmFadeRoutine();
+
+            if (targetClip != null && bgmSource.clip != targetClip)
+            {
+                bgmSource.clip = targetClip;
+                bgmSource.loop = true;
+                bgmSource.Play();
+            }
+
+            bgmSource.volume = Mathf.Clamp01(targetBgmVolume);
+        }
+
+        bgmSource.Pause();
+    }
+
+    public void ResumeMainBgmAfterWave()
+    {
+        StopShortsTrack();
+
+        if (bgmSource != null)
+        {
+            bgmSource.UnPause();
+        }
+    }
+
+    public void PlayShortsClip(AudioClip clip, float volume = 1f)
+    {
+        if (clip == null)
+        {
+            return;
+        }
+
+        EnsureAudioSources();
+        shortsSource.Stop();
+        shortsSource.clip = clip;
+        shortsSource.loop = false;
+        shortsSource.volume = Mathf.Clamp01(volume) * Mathf.Clamp01(sfxVolume);
+        shortsSource.time = 0f;
+        shortsSource.Play();
+    }
+
+    public void StopShortsTrack()
+    {
+        if (shortsSource != null)
+        {
+            shortsSource.Stop();
+        }
     }
 
     private IEnumerator FadeOutAndStopBgmRoutine(float fadeDuration, float defaultVolume)
@@ -269,7 +331,7 @@ public class AudioManager : MonoBehaviour
         {
             for (int i = 0; i < existingSources.Length; i++)
             {
-                if (existingSources[i] != null && existingSources[i] != sfxSource)
+                if (existingSources[i] != null && existingSources[i] != sfxSource && existingSources[i] != shortsSource)
                 {
                     bgmSource = existingSources[i];
                     break;
@@ -287,7 +349,7 @@ public class AudioManager : MonoBehaviour
             sfxSource = null;
             for (int i = 0; i < existingSources.Length; i++)
             {
-                if (existingSources[i] != null && existingSources[i] != bgmSource)
+                if (existingSources[i] != null && existingSources[i] != bgmSource && existingSources[i] != shortsSource)
                 {
                     sfxSource = existingSources[i];
                     break;
@@ -300,6 +362,24 @@ public class AudioManager : MonoBehaviour
             }
         }
 
+        if (shortsSource == null || shortsSource == bgmSource || shortsSource == sfxSource)
+        {
+            shortsSource = null;
+            for (int i = 0; i < existingSources.Length; i++)
+            {
+                if (existingSources[i] != null && existingSources[i] != bgmSource && existingSources[i] != sfxSource)
+                {
+                    shortsSource = existingSources[i];
+                    break;
+                }
+            }
+
+            if (shortsSource == null)
+            {
+                shortsSource = gameObject.AddComponent<AudioSource>();
+            }
+        }
+
         bgmSource.playOnAwake = false;
         bgmSource.loop = true;
         bgmSource.spatialBlend = 0f;
@@ -307,5 +387,9 @@ public class AudioManager : MonoBehaviour
         sfxSource.playOnAwake = false;
         sfxSource.loop = false;
         sfxSource.spatialBlend = 0f;
+
+        shortsSource.playOnAwake = false;
+        shortsSource.loop = false;
+        shortsSource.spatialBlend = 0f;
     }
 }

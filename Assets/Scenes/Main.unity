@@ -1542,7 +1542,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MemeAttackSpawner
   waves:
-  - {fileID: 11400000, guid: 6b917b9170c28044b99e1666ed32bdc3, type: 2}
+  - {fileID: 11400000, guid: efd58387174285a44b3a2ca7602ca5ac, type: 2}
   enableScoreDifficultyScaling: 1
   maxDifficultyScore: 5000
   minPostWaveDelayScale: 0.4
@@ -3341,6 +3341,7 @@ MonoBehaviour:
   dontDestroyOnLoad: 1
   bgmSource: {fileID: 0}
   sfxSource: {fileID: 0}
+  shortsSource: {fileID: 0}
   mainBgm: {fileID: 8300000, guid: 394a630158f81bf4ca82321b72e5f0d0, type: 3}
   bgmVolume: 0.249
   warningSfx: {fileID: 0}

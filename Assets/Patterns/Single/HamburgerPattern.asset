@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796dcb1e38911fa4b827286cf2770b1c, type: 3}
+  m_Name: HamburgerPattern
+  m_EditorClassIdentifier: Assembly-CSharp::MemePatternData
+  obstaclePrefab: {fileID: 6566351938257372472, guid: af10573d339d4100be066190faae2868, type: 3}
+  overrideSprite: {fileID: 21300000, guid: 163647e7ba6b4a6eabb820eccd324033, type: 3}
+  overrideMaterial: {fileID: 2100000, guid: 56973eb923c0b894894d0519ab73dc4e, type: 2}
+  projectileScaleMultiplier: 1
+  moveSpeed: 15
+  warningStyle: 1
+  warningDuration: 1
+  trajectoryThickness: 1
+  trajectoryColor: {r: 0, g: 1, b: 1, a: 0.35}
+  blinkCount: 3
+  warningSfx: {fileID: 0}
+  warningSoundVolume: 1
+  attackSfx: {fileID: 0}
+  soundVolume: 1
+  memeTitle: Hamburger
+  failComment: 
+  isHealItem: 0
+  healAmount: 1
+  fullHpBonusScore: 500
+  itemLifetime: 8
+  isPeekRetreat: 0
+  peekInsetDistance: 2
+  peekHoldDuration: 2.5

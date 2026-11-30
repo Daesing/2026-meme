@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 796dcb1e38911fa4b827286cf2770b1c, type: 3}
   m_Name: DongHyunPattern
   m_EditorClassIdentifier: Assembly-CSharp::MemePatternData
-  obstaclePrefab: {fileID: 7967262924358410485, guid: 87fda03cfe5d6c84b98d6f3cf8c823e1, type: 3}
-  overrideSprite: {fileID: 21300000, guid: aa7ea8f43d5185749bbf7de37376e253, type: 3}
+  obstaclePrefab: {fileID: 2787777385971630759, guid: f3c61385bc0c953418d2afbfed8f297f, type: 3}
+  overrideSprite: {fileID: 21300000, guid: fa24d3de7a8eb6b4d8bbd20d9edd5dc6, type: 3}
   overrideMaterial: {fileID: 2100000, guid: 56973eb923c0b894894d0519ab73dc4e, type: 2}
   projectileScaleMultiplier: 1
   moveSpeed: 15
@@ -24,22 +24,15 @@ MonoBehaviour:
   blinkCount: 3
   warningSfx: {fileID: 0}
   warningSoundVolume: 1
-  attackSfx: {fileID: 8300000, guid: 17baf31c044d78a409ae7b8ec69bdb3d, type: 3}
+  attackSfx: {fileID: 0}
   soundVolume: 1
-  memeTitle: "\uC608?"
-  failComment: "\uC544 \uC608?"
-  spawnWeight: 1
-  allowLeft: 1
-  allowRight: 1
-  allowCenter: 1
-  useCustomPosition: 0
-  customObstacleSpawnPos: {x: 0, y: 0}
-  customWarningSpawnPos: {x: 0, y: 0}
-  formation: 0
-  projectileCount: 1
-  dualHeightSeparation: 2.4
-  fanTotalAngle: 35
-  burstInterval: 0
-  trackingMode: 0
-  homingDuration: 1.2
-  turnSpeed: 160
+  playAsShortsTrack: 0
+  memeTitle: "\uC6B4\uB3D9 \uB9CE\uC774 \uB41C\uB2E4"
+  failComment: "\uC2A4\uD2B8\uB808\uC2A4 \uBC1B\uACA0\uC9C0\uB9CC \uC6B4\uB3D9 \uB9CE\uC774 \uB420\uAC70\uC57C \uC2A4\uD2B8\uB871 \uC2A4\uD2B8\uB871"
+  isHealItem: 0
+  healAmount: 1
+  fullHpBonusScore: 500
+  itemLifetime: 8
+  isPeekRetreat: 0
+  peekInsetDistance: 2
+  peekHoldDuration: 2.5
