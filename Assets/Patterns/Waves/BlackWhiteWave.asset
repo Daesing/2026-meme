@@ -33,6 +33,9 @@ MonoBehaviour:
     trackingMode: 0
     homingDuration: 0.5
     turnSpeed: 300
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
   - pattern: {fileID: 11400000, guid: c28a3159925a6f84e836b41d264a42d2, type: 2}
     delay: 4
     speedMultiplier: 1
@@ -46,6 +49,9 @@ MonoBehaviour:
     trackingMode: 2
     homingDuration: 0.5
     turnSpeed: 300
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
   - pattern: {fileID: 11400000, guid: c28a3159925a6f84e836b41d264a42d2, type: 2}
     delay: 6
     speedMultiplier: 1
@@ -59,6 +65,9 @@ MonoBehaviour:
     trackingMode: 1
     homingDuration: 1.2
     turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
   - pattern: {fileID: 11400000, guid: 303364a2ccdb4cd1ae4a0618215e9952, type: 2}
     delay: 8
     speedMultiplier: 1
@@ -72,6 +81,9 @@ MonoBehaviour:
     trackingMode: 0
     homingDuration: 1.2
     turnSpeed: 160
+    isPeekRetreat: 1
+    peekInsetDistance: 4
+    peekHoldDuration: 6
   - pattern: {fileID: 11400000, guid: ba11ff5311a446b2803ecee0ff9b10ff, type: 2}
     delay: 10
     speedMultiplier: 1
@@ -85,6 +97,9 @@ MonoBehaviour:
     trackingMode: 1
     homingDuration: 1.2
     turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
   - pattern: {fileID: 11400000, guid: 2196eee6de154c30b879d204453ad35f, type: 2}
     delay: 12
     speedMultiplier: 1
@@ -98,6 +113,9 @@ MonoBehaviour:
     trackingMode: 2
     homingDuration: 0.5
     turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
   - pattern: {fileID: 11400000, guid: 96c5f5376ed740cf9ef10d88f3a5a54b, type: 2}
     delay: 13
     speedMultiplier: 1
@@ -111,6 +129,9 @@ MonoBehaviour:
     trackingMode: 0
     homingDuration: 1.2
     turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
   - pattern: {fileID: 11400000, guid: 4c18b9150b9f4d4caa5cff3418fbb62c, type: 2}
     delay: 14
     speedMultiplier: 1
@@ -124,6 +145,9 @@ MonoBehaviour:
     trackingMode: 1
     homingDuration: 1.2
     turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
   - pattern: {fileID: 11400000, guid: 2bd1047424d33514bb7bc2162b4d7c54, type: 2}
     delay: 14.5
     speedMultiplier: 1
@@ -137,6 +161,9 @@ MonoBehaviour:
     trackingMode: 1
     homingDuration: 1.2
     turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
   - pattern: {fileID: 11400000, guid: 2bd1047424d33514bb7bc2162b4d7c54, type: 2}
     delay: 17
     speedMultiplier: 1
@@ -150,6 +177,9 @@ MonoBehaviour:
     trackingMode: 1
     homingDuration: 1.2
     turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
   - pattern: {fileID: 11400000, guid: bf4285e2b1ee1ff4db912f9b206d7889, type: 2}
     delay: 20
     speedMultiplier: 1
@@ -163,3 +193,6 @@ MonoBehaviour:
     trackingMode: 0
     homingDuration: 1.2
     turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5

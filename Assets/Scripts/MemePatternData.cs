@@ -70,14 +70,6 @@ public class MemePatternData : ScriptableObject
     [Tooltip("고정형 아이템으로 스폰된 뒤 자동 소멸할 때까지 유지되는 시간(초)")]
     [SerializeField, Min(0f)] private float itemLifetime = 8f;
 
-    [Header("Peek & Retreat Settings")]
-    [Tooltip("체크하면 화면 좌/우 끝에서 슬쩍 나와 멈췄다가 다시 들어가는 Peek & Retreat 패턴으로 동작합니다.")]
-    [SerializeField] private bool isPeekRetreat = false;
-    [Tooltip("화면 경계에서 안쪽으로 들어올 거리(월드 유닛)")]
-    [SerializeField, Min(0.1f)] private float peekInsetDistance = 2.0f;
-    [Tooltip("나온 상태로 멈춰 있을 시간(초)")]
-    [SerializeField, Min(0f)] private float peekHoldDuration = 2.5f;
-
     public AudioClip AttackSfx => attackSfx;
     public bool PlayAsShortsTrack => playAsShortsTrack;
     public float ProjectileScaleMultiplier => projectileScaleMultiplier > 0f ? projectileScaleMultiplier : 1f;
@@ -85,7 +77,4 @@ public class MemePatternData : ScriptableObject
     public int HealAmount => Mathf.Max(1, healAmount);
     public int FullHpBonusScore => Mathf.Max(0, fullHpBonusScore);
     public float ItemLifetime => Mathf.Max(0f, itemLifetime);
-    public bool IsPeekRetreat => isPeekRetreat;
-    public float PeekInsetDistance => Mathf.Max(0.1f, peekInsetDistance);
-    public float PeekHoldDuration => Mathf.Max(0f, peekHoldDuration);
 }

@@ -70,6 +70,17 @@ public class MemeWaveData : ScriptableObject
         [Tooltip("Tracking Mode가 HomingForDuration일 때 초당 최대 회전 각속도(deg/sec)")]
         [Min(0f)] public float turnSpeed = 160f;
 
+        [Space(4)]
+        [Header("5. 등장 후 복귀 (Peek & Retreat)")]
+        [Tooltip("체크하면 화면 좌/우 끝에서 슬쩍 나와 멈췄다가 다시 들어가는 Peek & Retreat 패턴으로 동작합니다.")]
+        public bool isPeekRetreat = false;
+
+        [Tooltip("화면 경계에서 안쪽으로 들어올 거리(월드 유닛)")]
+        [Min(0.1f)] public float peekInsetDistance = 2.0f;
+
+        [Tooltip("나온 상태로 멈춰 있을 시간(초)")]
+        [Min(0f)] public float peekHoldDuration = 2.5f;
+
         public bool IsValid => pattern != null && pattern.obstaclePrefab != null;
         public float EffectiveDelay => Mathf.Max(0f, delay);
         public float EffectiveSpeedMultiplier => speedMultiplier > 0f ? speedMultiplier : 1f;
@@ -78,6 +89,9 @@ public class MemeWaveData : ScriptableObject
         public float EffectiveFanSpreadAngle => fanSpreadAngle > 0f ? Mathf.Clamp(fanSpreadAngle, 5f, 180f) : 45f;
         public float EffectiveHomingDuration => Mathf.Max(0f, homingDuration);
         public float EffectiveTurnSpeed => Mathf.Max(0f, turnSpeed);
+        public bool IsPeekRetreat => isPeekRetreat;
+        public float PeekInsetDistance => Mathf.Max(0.1f, peekInsetDistance);
+        public float PeekHoldDuration => Mathf.Max(0f, peekHoldDuration);
     }
 
     [Header("웨이브 메타데이터")]

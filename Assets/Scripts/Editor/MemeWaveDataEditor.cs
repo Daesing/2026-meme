@@ -72,6 +72,19 @@ public class MemeWaveDataEditor : Editor
         "Turn Speed",
         "Tracking Mode가 HomingForDuration일 때 초당 최대 회전 각속도(deg/sec)");
 
+    // 5. 등장 후 복귀 (Peek & Retreat)
+    private static readonly GUIContent IsPeekRetreatLabel = new GUIContent(
+        "Is Peek Retreat",
+        "체크하면 화면 좌/우 끝에서 슬쩍 나와 멈췄다가 다시 들어가는 Peek & Retreat 패턴으로 동작합니다.");
+
+    private static readonly GUIContent PeekInsetDistanceLabel = new GUIContent(
+        "Peek Inset Distance",
+        "화면 경계에서 안쪽으로 들어올 거리(월드 유닛)");
+
+    private static readonly GUIContent PeekHoldDurationLabel = new GUIContent(
+        "Peek Hold Duration",
+        "나온 상태로 멈춰 있을 시간(초)");
+
     private void OnEnable()
     {
         scriptProp = serializedObject.FindProperty("m_Script");
@@ -202,6 +215,10 @@ public class MemeWaveDataEditor : Editor
         SerializedProperty homingDurationProp = stepProp.FindPropertyRelative("homingDuration");
         SerializedProperty turnSpeedProp = stepProp.FindPropertyRelative("turnSpeed");
 
+        SerializedProperty isPeekRetreatProp = stepProp.FindPropertyRelative("isPeekRetreat");
+        SerializedProperty peekInsetDistanceProp = stepProp.FindPropertyRelative("peekInsetDistance");
+        SerializedProperty peekHoldDurationProp = stepProp.FindPropertyRelative("peekHoldDuration");
+
         string patternName = patternProp != null && patternProp.objectReferenceValue != null
             ? patternProp.objectReferenceValue.name
             : "Unassigned";
@@ -292,6 +309,16 @@ public class MemeWaveDataEditor : Editor
                 DrawField(turnSpeedProp, TurnSpeedLabel);
             }
 
+            // 5. 등장 후 복귀 (Peek & Retreat)
+            DrawDivider();
+            DrawField(isPeekRetreatProp, IsPeekRetreatLabel);
+            bool isPeekActive = isPeekRetreatProp != null && isPeekRetreatProp.boolValue;
+            using (new EditorGUI.DisabledScope(!isPeekActive))
+            {
+                DrawField(peekInsetDistanceProp, PeekInsetDistanceLabel);
+                DrawField(peekHoldDurationProp, PeekHoldDurationLabel);
+            }
+
             EditorGUI.indentLevel = previousIndent;
             EditorGUILayout.Space(2f);
         }
@@ -330,6 +357,10 @@ public class MemeWaveDataEditor : Editor
         SetEnumIndex(stepProp, "trackingMode", (int)TrackingMode.None);
         SetFloat(stepProp, "homingDuration", 1.2f);
         SetFloat(stepProp, "turnSpeed", 160f);
+
+        SetBool(stepProp, "isPeekRetreat", false);
+        SetFloat(stepProp, "peekInsetDistance", 2.0f);
+        SetFloat(stepProp, "peekHoldDuration", 2.5f);
     }
 
     private static void DrawPropertyIfFound(SerializedProperty prop)

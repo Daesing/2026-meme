@@ -71,7 +71,7 @@ public class MemeAttackObstacle : MonoBehaviour
 
     public MemePatternData SourcePattern { get; private set; }
     public bool IsHealItem => SourcePattern != null && SourcePattern.IsHealItem;
-    public bool IsPeekRetreat => SourcePattern != null && SourcePattern.IsPeekRetreat;
+    public bool IsPeekRetreat => isPeekMode;
     public MemeSpawnType SpawnType => spawnType;
     public float ActiveMoveSpeed => activeMoveSpeed;
     public bool IsAttacking => isAttacking;
@@ -381,7 +381,10 @@ public class MemeAttackObstacle : MonoBehaviour
         Vector2 moveDirection,
         float scaleMultiplier = 1f,
         Action onAttackBegin = null,
-        MemePatternData sourcePattern = null)
+        MemePatternData sourcePattern = null,
+        bool isPeekRetreat = false,
+        float peekInsetDistance = 2.0f,
+        float peekHoldDuration = 2.5f)
     {
         EnsureComponents();
 
@@ -393,7 +396,7 @@ public class MemeAttackObstacle : MonoBehaviour
         float effectiveSpeedMultiplier = speedMultiplier > 0f ? speedMultiplier : 1f;
         spawnType = type;
         bool healItemMode = IsHealItem;
-        bool peekMode = !healItemMode && IsPeekRetreat;
+        bool peekMode = !healItemMode && isPeekRetreat;
         activeMoveSpeed = (healItemMode || peekMode) ? 0f : Mathf.Max(0f, baseMoveSpeed) * effectiveSpeedMultiplier;
         activeScaleMultiplier = scaleMultiplier > 0f ? scaleMultiplier : 1f;
         bool hasExplicitDirection = moveDirection.sqrMagnitude > 0.0001f;
@@ -430,13 +433,13 @@ public class MemeAttackObstacle : MonoBehaviour
         if (peekMode)
         {
             Vector2 peekDir = GetDefaultDirection(spawnType);
-            peekTargetPos = peekStartPos + new Vector3(peekDir.x, peekDir.y, 0f) * SourcePattern.PeekInsetDistance;
-            peekHoldDuration = SourcePattern.PeekHoldDuration;
+            peekTargetPos = peekStartPos + new Vector3(peekDir.x, peekDir.y, 0f) * Mathf.Max(0.1f, peekInsetDistance);
+            this.peekHoldDuration = Mathf.Max(0f, peekHoldDuration);
         }
         else
         {
             peekTargetPos = peekStartPos;
-            peekHoldDuration = 0f;
+            this.peekHoldDuration = 0f;
         }
         peekElapsed = 0f;
 

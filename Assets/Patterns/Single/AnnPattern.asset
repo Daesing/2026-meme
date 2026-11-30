@@ -26,12 +26,10 @@ MonoBehaviour:
   warningSoundVolume: 1
   attackSfx: {fileID: 0}
   soundVolume: 1
-  memeTitle: Ann
-  failComment: 
+  playAsShortsTrack: 0
+  memeTitle: "\uC548\uC131\uC7AC"
+  failComment: "\uD0C8\uB77D\uC785\uB2C8\uB2E4"
   isHealItem: 0
   healAmount: 1
   fullHpBonusScore: 500
   itemLifetime: 8
-  isPeekRetreat: 1
-  peekInsetDistance: 4
-  peekHoldDuration: 4

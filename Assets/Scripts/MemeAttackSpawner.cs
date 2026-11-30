@@ -436,7 +436,7 @@ public class MemeAttackSpawner : MonoBehaviour
         {
             MemePatternData pattern = step.pattern;
             MemeSpawnType spawnType = ResolveWaveStepSpawnType(step);
-            if (pattern.IsPeekRetreat)
+            if (step.IsPeekRetreat)
             {
                 spawnType = ResolveHorizontalSpawnType(spawnType);
             }
@@ -458,7 +458,10 @@ public class MemeAttackSpawner : MonoBehaviour
                 homingDurationOverride: step.EffectiveHomingDuration,
                 turnSpeedOverride: step.EffectiveTurnSpeed,
                 spawnIntervalOverride: step.EffectiveSpawnInterval,
-                fanSpreadAngleOverride: step.EffectiveFanSpreadAngle);
+                fanSpreadAngleOverride: step.EffectiveFanSpreadAngle,
+                isPeekRetreat: step.IsPeekRetreat,
+                peekInsetDistance: step.PeekInsetDistance,
+                peekHoldDuration: step.PeekHoldDuration);
         }
 
         onCompleted?.Invoke();
@@ -477,9 +480,14 @@ public class MemeAttackSpawner : MonoBehaviour
         float? homingDurationOverride = null,
         float? turnSpeedOverride = null,
         float? spawnIntervalOverride = null,
-        float? fanSpreadAngleOverride = null)
+        float? fanSpreadAngleOverride = null,
+        bool isPeekRetreat = false,
+        float peekInsetDistance = 2.0f,
+        float peekHoldDuration = 2.5f)
     {
-        TrackingMode effectiveTrackingMode = trackingModeOverride ?? TrackingMode.None;
+        TrackingMode effectiveTrackingMode = isPeekRetreat
+            ? TrackingMode.None
+            : (trackingModeOverride ?? TrackingMode.None);
         int effectiveProjectileCount = projectileCountOverride.HasValue
             ? Mathf.Max(1, projectileCountOverride.Value)
             : 1;
@@ -533,6 +541,9 @@ public class MemeAttackSpawner : MonoBehaviour
                     trackingModeOverride,
                     homingDurationOverride,
                     turnSpeedOverride,
+                    isPeekRetreat,
+                    peekInsetDistance,
+                    peekHoldDuration,
                     () =>
                     {
                         shotCompleted = true;
@@ -572,7 +583,9 @@ public class MemeAttackSpawner : MonoBehaviour
                 shots,
                 effectiveWarningDuration,
                 clearAllWarningsOnStart,
-                effectiveTrackingMode);
+                effectiveTrackingMode,
+                isPeekRetreat,
+                peekInsetDistance);
         }
 
         if (effectiveFormation == MemeFormationType.FanSpread
@@ -599,7 +612,10 @@ public class MemeAttackSpawner : MonoBehaviour
                 speedMultiplier: speedMultiplier,
                 trackingModeOverride: trackingModeOverride,
                 homingDurationOverride: homingDurationOverride,
-                turnSpeedOverride: turnSpeedOverride);
+                turnSpeedOverride: turnSpeedOverride,
+                isPeekRetreat: isPeekRetreat,
+                peekInsetDistance: peekInsetDistance,
+                peekHoldDuration: peekHoldDuration);
         }
     }
 
@@ -612,6 +628,9 @@ public class MemeAttackSpawner : MonoBehaviour
         TrackingMode? trackingModeOverride,
         float? homingDurationOverride,
         float? turnSpeedOverride,
+        bool isPeekRetreat,
+        float peekInsetDistance,
+        float peekHoldDuration,
         System.Action onCompleted)
     {
         if (pattern != null && pattern.obstaclePrefab != null)
@@ -634,7 +653,9 @@ public class MemeAttackSpawner : MonoBehaviour
                     singleShotList,
                     effectiveWarningDuration,
                     clearAllWarningsOnStart: false,
-                    effectiveTrackingMode: effectiveTrackingMode);
+                    effectiveTrackingMode: effectiveTrackingMode,
+                    isPeekRetreat: isPeekRetreat,
+                    peekInsetDistance: peekInsetDistance);
             }
 
             if (effectiveTrackingMode == TrackingMode.AimAtPlayerOnSpawn
@@ -651,7 +672,10 @@ public class MemeAttackSpawner : MonoBehaviour
                 speedMultiplier: speedMultiplier,
                 trackingModeOverride: trackingModeOverride,
                 homingDurationOverride: homingDurationOverride,
-                turnSpeedOverride: turnSpeedOverride);
+                turnSpeedOverride: turnSpeedOverride,
+                isPeekRetreat: isPeekRetreat,
+                peekInsetDistance: peekInsetDistance,
+                peekHoldDuration: peekHoldDuration);
         }
 
         onCompleted?.Invoke();
@@ -973,7 +997,10 @@ public class MemeAttackSpawner : MonoBehaviour
         float speedMultiplier = 1f,
         TrackingMode? trackingModeOverride = null,
         float? homingDurationOverride = null,
-        float? turnSpeedOverride = null)
+        float? turnSpeedOverride = null,
+        bool isPeekRetreat = false,
+        float peekInsetDistance = 2.0f,
+        float peekHoldDuration = 2.5f)
     {
         MemeAttackObstacle instance = Instantiate(pattern.obstaclePrefab, shot.SpawnPos, Quaternion.identity);
         instance.SetSourcePattern(pattern);
@@ -985,7 +1012,7 @@ public class MemeAttackSpawner : MonoBehaviour
             ? (System.Action)instance.PlaySpawnAttackSfx
             : null;
 
-        MemeSpawnType effectiveSpawnType = pattern.IsPeekRetreat
+        MemeSpawnType effectiveSpawnType = isPeekRetreat
             ? ResolveHorizontalSpawnType(shot.SpawnType)
             : shot.SpawnType;
 
@@ -996,7 +1023,10 @@ public class MemeAttackSpawner : MonoBehaviour
             shot.UseCustomDirection ? shot.MoveDirection : Vector2.zero,
             pattern.ProjectileScaleMultiplier,
             onAttackBegin: onAttackBegin,
-            sourcePattern: pattern
+            sourcePattern: pattern,
+            isPeekRetreat: isPeekRetreat,
+            peekInsetDistance: peekInsetDistance,
+            peekHoldDuration: peekHoldDuration
         );
     }
 
@@ -1065,7 +1095,9 @@ public class MemeAttackSpawner : MonoBehaviour
         List<SpawnShot> shots,
         float duration,
         bool clearAllWarningsOnStart = true,
-        TrackingMode effectiveTrackingMode = TrackingMode.None)
+        TrackingMode effectiveTrackingMode = TrackingMode.None,
+        bool isPeekRetreat = false,
+        float peekInsetDistance = 2.0f)
     {
         if (clearAllWarningsOnStart)
         {
@@ -1143,7 +1175,9 @@ public class MemeAttackSpawner : MonoBehaviour
                     trajectoryBaseColor,
                     out GameObject trajectoryObj,
                     out Vector3 referenceCenter,
-                    out float trajectoryScaleY);
+                    out float trajectoryScaleY,
+                    isPeekRetreat,
+                    peekInsetDistance);
                 if (trajectoryObj != null)
                 {
                     localTrajectoryObjects.Add(trajectoryObj);
@@ -1279,7 +1313,9 @@ public class MemeAttackSpawner : MonoBehaviour
         Color baseColor,
         out GameObject trajectoryObj,
         out Vector3 referenceCenter,
-        out float trajectoryScaleY)
+        out float trajectoryScaleY,
+        bool isPeekRetreat = false,
+        float peekInsetDistance = 2.0f)
     {
         bool hasCustomDirection = shot.UseCustomDirection && shot.MoveDirection.sqrMagnitude > 0.0001f;
         trajectoryScaleY = CalculateTrajectoryScaleY(pattern, shot, out referenceCenter);
@@ -1288,10 +1324,10 @@ public class MemeAttackSpawner : MonoBehaviour
         float trajectoryAngleDeg;
         float trajectoryLength = TrajectoryLength;
 
-        if (pattern != null && pattern.IsPeekRetreat)
+        if (isPeekRetreat)
         {
             Vector2 dir = GetBaseDirection(ResolveHorizontalSpawnType(shot.SpawnType));
-            trajectoryLength = Mathf.Max(0.5f, pattern.PeekInsetDistance);
+            trajectoryLength = Mathf.Max(0.5f, peekInsetDistance);
             trajectoryAngleDeg = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
             trajectoryPos = referenceCenter + new Vector3(dir.x, dir.y, 0f) * (trajectoryLength * 0.5f);
         }

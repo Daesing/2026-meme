@@ -18,7 +18,24 @@ MonoBehaviour:
   postWaveDelay: 1.2
   waveBgm: {fileID: 8300000, guid: 9e1fd7cacf321b843ba87207c63efaf6, type: 3}
   restoreMainBgmOnEnd: 1
+  muteMainBgmDuringWave: 0
   steps:
+  - pattern: {fileID: 11400000, guid: d25e008c99c742dea34092bca91e33e7, type: 2}
+    delay: 0
+    speedMultiplier: 1
+    spawnSide: 1
+    useRandomHeight: 0
+    height: 0
+    count: 1
+    spawnInterval: 0
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 2
+    homingDuration: 0.5
+    turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
   - pattern: {fileID: 11400000, guid: c79c58fca86443843ac5e6bd9e637eff, type: 2}
     delay: 0
     speedMultiplier: 1
@@ -32,19 +49,9 @@ MonoBehaviour:
     trackingMode: 1
     homingDuration: 1.2
     turnSpeed: 160
-  - pattern: {fileID: 11400000, guid: c79c58fca86443843ac5e6bd9e637eff, type: 2}
-    delay: 2
-    speedMultiplier: 1
-    spawnSide: 1
-    useRandomHeight: 0
-    height: 0
-    count: 1
-    spawnInterval: 0
-    formation: 0
-    fanSpreadAngle: 45
-    trackingMode: 2
-    homingDuration: 0.5
-    turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
   - pattern: {fileID: 11400000, guid: c79c58fca86443843ac5e6bd9e637eff, type: 2}
     delay: 4
     speedMultiplier: 1
@@ -58,3 +65,6 @@ MonoBehaviour:
     trackingMode: 0
     homingDuration: 1.2
     turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
