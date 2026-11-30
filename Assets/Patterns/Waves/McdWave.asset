@@ -33,8 +33,60 @@ MonoBehaviour:
     trackingMode: 1
     homingDuration: 1.2
     turnSpeed: 160
-  - pattern: {fileID: 11400000, guid: 5be1ecafe0834136b3db5495b5859ba6, type: 2}
+  - pattern: {fileID: 11400000, guid: bb3c4b5389d24375af0a25e2b4826bd9, type: 2}
+    delay: 5
+    speedMultiplier: 1
+    spawnSide: 2
+    useRandomHeight: 0
+    height: 1
+    count: 3
+    spawnInterval: 0.3
+    formation: 3
+    fanSpreadAngle: 45
+    trackingMode: 0
+    homingDuration: 1.2
+    turnSpeed: 160
+  - pattern: {fileID: 11400000, guid: 1940ded0250c42a284fd6be9a70fa60a, type: 2}
     delay: 7
+    speedMultiplier: 1
+    spawnSide: 3
+    useRandomHeight: 0
+    height: 0.5
+    count: 1
+    spawnInterval: 0
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 0
+    homingDuration: 1.2
+    turnSpeed: 160
+  - pattern: {fileID: 11400000, guid: 6659afc4bb2b4b1981e066c85a36dd8b, type: 2}
+    delay: 9
+    speedMultiplier: 1
+    spawnSide: 3
+    useRandomHeight: 0
+    height: 0.5
+    count: 1
+    spawnInterval: 0
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 0
+    homingDuration: 1.2
+    turnSpeed: 160
+  - pattern: {fileID: 11400000, guid: f9c93bb9f2bf4fd796559d68e748296f, type: 2}
+    delay: 11
+    speedMultiplier: 1
+    spawnSide: 3
+    useRandomHeight: 0
+    height: 0.5
+    count: 1
+    spawnInterval: 0
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 0
+    homingDuration: 1.2
+    turnSpeed: 160
+  - pattern: {fileID: 11400000, guid: bb3c4b5389d24375af0a25e2b4826bd9, type: 2}
+    delay: 0
     speedMultiplier: 1
     spawnSide: 3
     useRandomHeight: 0
