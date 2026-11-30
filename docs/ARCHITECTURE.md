@@ -69,7 +69,7 @@
   - `MemePatternData.TrackingMode`에 따른 추적 이동을 지원합니다(`None`: 주입 방향 또는 `MemeSpawnType` 기본 방향 직선 이동, `AimAtPlayerOnSpawn`: 스폰/조준 시점의 플레이어 위치를 향한 정규화 벡터로 직선 발사 및 `Trajectory` 경고선 각도 동기화, `HomingForDuration`: 발사 후 `homingDuration` 동안 `Quaternion.RotateTowards`로 초당 최대 `turnSpeed`(deg/sec) 한도 내에서 플레이어 방향으로 회전 추적 후 마지막 진행 방향으로 직진하여 화면 밖 이탈·파괴).
   - 원본 `MemePatternData` 참조(`SourcePattern`)를 보유하여 피격 시 탈락 주범 정보를 전달하며, `SetTargetPlayer(Transform)`로 스포너로부터 플레이어 `Transform`을 주입받습니다.
   - 스포너에서 속도 배율(`speedMultiplier`), 이동 방향, 스케일 배율, 콜백 및 원본 패턴을 한 번에 전달할 수 있도록 단일 `Initialize(type, baseMoveSpeed, speedMultiplier, moveDirection, scaleMultiplier, onAttackBegin, sourcePattern)` 메서드를 제공합니다.
-  - `SpriteRenderer`, `BoxCollider2D`(Trigger), `Rigidbody2D`(Kinematic)를 요구하며, 플레이어 충돌 감지 시 정적 이벤트 `OnPlayerHit` 및 `UnityEvent`를 발행합니다.
+  - `SpriteRenderer`, `Collider2D`(Trigger, `BoxCollider2D`/`PolygonCollider2D` 등), `Rigidbody2D`(Kinematic)를 요구하며, 플레이어 충돌(`OnTriggerEnter2D`/`OnTriggerStay2D`/`OnCollisionEnter2D`/`OnCollisionStay2D`) 시 정적 이벤트 `OnPlayerHit` 및 `UnityEvent`를 발행합니다. 일반 장애물은 일회성 피격 제한 없이 `GameManager`의 무적 시간(`IsInvincible`) 종료 후 재피격이 가능하며, 힐 아이템(`IsHealItem`)은 1회 획득 즉시 비활성화 후 파괴됩니다. `WaveStep.FlipX`가 활성화된 경우 `spriteRenderer.flipX`와 함께 `PolygonCollider2D` 경로 정점을 `-point.x`로 미러링합니다.
 
 - **`HitFeelController`** (`Assets/Scripts/HitFeelController.cs`)
   - `Main Camera`에 부착되어 피격 연출을 담당합니다(미부착 시 `GameManager`가 `Camera.main`에서 탐색하거나 동적으로 부착).

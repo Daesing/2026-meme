@@ -42,7 +42,6 @@ public class MemeAttackObstacle : MonoBehaviour
     private bool baseColorCached;
     private Action onAttackBeginCallback;
     private bool isAttacking;
-    private bool hasHitPlayer;
     private Transform targetPlayer;
     private TrackingMode? trackingModeOverride;
     private float? homingDurationOverride;
@@ -62,6 +61,11 @@ public class MemeAttackObstacle : MonoBehaviour
     private Vector3 peekTargetPos;
     private float peekHoldDuration;
     private float peekElapsed;
+    private bool flipX;
+    private Vector2[][] originalPolygonPaths;
+    private Vector2[][] mirroredPolygonPaths;
+    private bool polygonPathsCached;
+    private bool polygonColliderFlipped;
 
     private const float StationaryBobAmplitude = 0.15f;
     private const float StationaryBobSpeed = 3.5f;
@@ -384,7 +388,8 @@ public class MemeAttackObstacle : MonoBehaviour
         MemePatternData sourcePattern = null,
         bool isPeekRetreat = false,
         float peekInsetDistance = 2.0f,
-        float peekHoldDuration = 2.5f)
+        float peekHoldDuration = 2.5f,
+        bool flipX = false)
     {
         EnsureComponents();
 
@@ -444,10 +449,9 @@ public class MemeAttackObstacle : MonoBehaviour
         peekElapsed = 0f;
 
         isAttacking = false;
-        hasHitPlayer = false;
+        this.flipX = flipX;
 
-        spriteRenderer.flipX = !healItemMode && activeMoveDirection.x < -0.01f;
-        transform.localScale = initialLocalScale * activeScaleMultiplier;
+        ApplyFacingAndScale(!healItemMode && this.flipX);
 
         BeginAttack();
     }
@@ -476,12 +480,83 @@ public class MemeAttackObstacle : MonoBehaviour
         stationaryElapsed = 0f;
         onAttackBeginCallback = onSpawned;
         isAttacking = false;
-        hasHitPlayer = false;
+        this.flipX = false;
 
-        spriteRenderer.flipX = false;
-        transform.localScale = initialLocalScale * activeScaleMultiplier;
+        ApplyFacingAndScale(false);
 
         BeginAttack();
+    }
+
+    private void ApplyFacingAndScale(bool shouldFlipX)
+    {
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.flipX = shouldFlipX;
+        }
+
+        ApplyPolygonColliderFlip(shouldFlipX);
+        transform.localScale = initialLocalScale * activeScaleMultiplier;
+    }
+
+    private void ApplyPolygonColliderFlip(bool shouldFlipX)
+    {
+        if (!(obstacleCollider is PolygonCollider2D polygon) || polygon.pathCount == 0)
+        {
+            return;
+        }
+
+        if (!polygonPathsCached)
+        {
+            int pathCount = polygon.pathCount;
+            originalPolygonPaths = new Vector2[pathCount][];
+            for (int i = 0; i < pathCount; i++)
+            {
+                originalPolygonPaths[i] = polygon.GetPath(i);
+            }
+
+            polygonPathsCached = true;
+            polygonColliderFlipped = false;
+        }
+
+        if (polygonColliderFlipped == shouldFlipX)
+        {
+            return;
+        }
+
+        if (shouldFlipX)
+        {
+            if (mirroredPolygonPaths == null)
+            {
+                int pathCount = originalPolygonPaths.Length;
+                mirroredPolygonPaths = new Vector2[pathCount][];
+                for (int i = 0; i < pathCount; i++)
+                {
+                    Vector2[] sourcePath = originalPolygonPaths[i];
+                    Vector2[] mirroredPath = new Vector2[sourcePath.Length];
+                    for (int j = 0; j < sourcePath.Length; j++)
+                    {
+                        Vector2 point = sourcePath[j];
+                        mirroredPath[j] = new Vector2(-point.x, point.y);
+                    }
+
+                    mirroredPolygonPaths[i] = mirroredPath;
+                }
+            }
+
+            for (int i = 0; i < mirroredPolygonPaths.Length; i++)
+            {
+                polygon.SetPath(i, mirroredPolygonPaths[i]);
+            }
+        }
+        else
+        {
+            for (int i = 0; i < originalPolygonPaths.Length; i++)
+            {
+                polygon.SetPath(i, originalPolygonPaths[i]);
+            }
+        }
+
+        polygonColliderFlipped = shouldFlipX;
     }
 
     private void Update()
@@ -666,10 +741,6 @@ public class MemeAttackObstacle : MonoBehaviour
         if (rotated.sqrMagnitude > 0.0001f)
         {
             activeMoveDirection = new Vector2(rotated.x, rotated.y).normalized;
-            if (spriteRenderer != null && Mathf.Abs(activeMoveDirection.x) > 0.01f)
-            {
-                spriteRenderer.flipX = activeMoveDirection.x < 0f;
-            }
         }
     }
 
@@ -731,7 +802,20 @@ public class MemeAttackObstacle : MonoBehaviour
         TryHandlePlayerHit(other);
     }
 
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        TryHandlePlayerHit(other);
+    }
+
     private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision != null)
+        {
+            TryHandlePlayerHit(collision.collider);
+        }
+    }
+
+    private void OnCollisionStay2D(Collision2D collision)
     {
         if (collision != null)
         {
@@ -741,7 +825,7 @@ public class MemeAttackObstacle : MonoBehaviour
 
     private void TryHandlePlayerHit(Collider2D other)
     {
-        if (!isAttacking || hasHitPlayer || other == null)
+        if (!isAttacking || other == null)
         {
             return;
         }
@@ -751,10 +835,9 @@ public class MemeAttackObstacle : MonoBehaviour
             return;
         }
 
-        hasHitPlayer = true;
-
         if (IsHealItem)
         {
+            isAttacking = false;
             GameManager.Instance?.HealPlayer(SourcePattern.HealAmount, SourcePattern.FullHpBonusScore);
             if (SourcePattern.attackSfx != null)
             {
@@ -762,6 +845,11 @@ public class MemeAttackObstacle : MonoBehaviour
             }
 
             Destroy(gameObject);
+            return;
+        }
+
+        if (GameManager.Instance != null && (GameManager.Instance.IsGameOver || GameManager.Instance.IsInvincible))
+        {
             return;
         }
 

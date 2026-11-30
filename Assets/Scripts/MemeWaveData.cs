@@ -40,6 +40,9 @@ public class MemeWaveData : ScriptableObject
         [Tooltip("정규화 스폰 높이 (0.0 = 최하단, 0.5 = 중단, 1.0 = 최상단)")]
         [Range(0f, 1f)] public float height = 0.5f;
 
+        [Tooltip("체크하면 스프라이트를 좌우 반전(flipX = true)합니다. 기본값(해제)은 항상 원본 방향을 유지합니다.")]
+        [SerializeField] private bool flipX = false;
+
         [Space(4)]
         [Header("3. 개수 및 포메이션 (Formation)")]
         [FormerlySerializedAs("projectileCountOverride")]
@@ -92,6 +95,7 @@ public class MemeWaveData : ScriptableObject
         public bool IsPeekRetreat => isPeekRetreat;
         public float PeekInsetDistance => Mathf.Max(0.1f, peekInsetDistance);
         public float PeekHoldDuration => Mathf.Max(0f, peekHoldDuration);
+        public bool FlipX => flipX;
     }
 
     [Header("웨이브 메타데이터")]

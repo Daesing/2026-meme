@@ -21,11 +21,12 @@ MonoBehaviour:
   muteMainBgmDuringWave: 0
   steps:
   - pattern: {fileID: 11400000, guid: bb3c4b5389d24375af0a25e2b4826bd9, type: 2}
-    delay: 0
+    delay: 2
     speedMultiplier: 1
     spawnSide: 1
     useRandomHeight: 0
     height: 0
+    flipX: 0
     count: 1
     spawnInterval: 0
     formation: 0
@@ -34,33 +35,273 @@ MonoBehaviour:
     homingDuration: 1.2
     turnSpeed: 160
     isPeekRetreat: 1
-    peekInsetDistance: 22
-    peekHoldDuration: 8
-  - pattern: {fileID: 11400000, guid: f9c93bb9f2bf4fd796559d68e748296f, type: 2}
-    delay: 8
+    peekInsetDistance: 4
+    peekHoldDuration: 4.5
+  - pattern: {fileID: 11400000, guid: bb3c4b5389d24375af0a25e2b4826bd9, type: 2}
+    delay: 7
     speedMultiplier: 1
-    spawnSide: 2
+    spawnSide: 0
     useRandomHeight: 0
-    height: 1
+    height: 0
+    flipX: 1
+    count: 1
+    spawnInterval: 0
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 0
+    homingDuration: 1.2
+    turnSpeed: 160
+    isPeekRetreat: 1
+    peekInsetDistance: 4
+    peekHoldDuration: 20
+  - pattern: {fileID: 11400000, guid: 1940ded0250c42a284fd6be9a70fa60a, type: 2}
+    delay: 9.5
+    speedMultiplier: 1
+    spawnSide: 0
+    useRandomHeight: 0
+    height: 0.185
+    flipX: 0
     count: 3
-    spawnInterval: 0.3
-    formation: 3
-    fanSpreadAngle: 90
+    spawnInterval: 1
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 1
+    homingDuration: 1.2
+    turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
+  - pattern: {fileID: 11400000, guid: c4a78b79b94342a1aed28911f75df9c9, type: 2}
+    delay: 14
+    speedMultiplier: 1
+    spawnSide: 0
+    useRandomHeight: 0
+    height: 0
+    flipX: 0
+    count: 2
+    spawnInterval: 0
+    formation: 2
+    fanSpreadAngle: 45
+    trackingMode: 0
+    homingDuration: 0.5
+    turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
+  - pattern: {fileID: 11400000, guid: 6659afc4bb2b4b1981e066c85a36dd8b, type: 2}
+    delay: 15
+    speedMultiplier: 1
+    spawnSide: 0
+    useRandomHeight: 0
+    height: 0.317
+    flipX: 0
+    count: 1
+    spawnInterval: 0.5
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 1
+    homingDuration: 0.5
+    turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
+  - pattern: {fileID: 11400000, guid: f9c93bb9f2bf4fd796559d68e748296f, type: 2}
+    delay: 19
+    speedMultiplier: 1
+    spawnSide: 0
+    useRandomHeight: 0
+    height: 0.5
+    flipX: 0
+    count: 2
+    spawnInterval: 0
+    formation: 2
+    fanSpreadAngle: 30
     trackingMode: 0
     homingDuration: 1.2
     turnSpeed: 160
     isPeekRetreat: 0
     peekInsetDistance: 2
     peekHoldDuration: 2.5
-  - pattern: {fileID: 11400000, guid: bb3c4b5389d24375af0a25e2b4826bd9, type: 2}
-    delay: 10
+  - pattern: {fileID: 11400000, guid: 1940ded0250c42a284fd6be9a70fa60a, type: 2}
+    delay: 22
+    speedMultiplier: 1
+    spawnSide: 0
+    useRandomHeight: 0
+    height: 1
+    flipX: 0
+    count: 3
+    spawnInterval: 1
+    formation: 3
+    fanSpreadAngle: 45
+    trackingMode: 2
+    homingDuration: 0.5
+    turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
+  - pattern: {fileID: 11400000, guid: 5be1ecafe0834136b3db5495b5859ba6, type: 2}
+    delay: 27.5
+    speedMultiplier: 1
+    spawnSide: 1
+    useRandomHeight: 0
+    height: 0
+    flipX: 0
+    count: 1
+    spawnInterval: 0
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 0
+    homingDuration: 1.2
+    turnSpeed: 160
+    isPeekRetreat: 1
+    peekInsetDistance: 5
+    peekHoldDuration: 22.5
+  - pattern: {fileID: 11400000, guid: 1940ded0250c42a284fd6be9a70fa60a, type: 2}
+    delay: 29
+    speedMultiplier: 1
+    spawnSide: 1
+    useRandomHeight: 0
+    height: 0.5
+    flipX: 0
+    count: 3
+    spawnInterval: 0.3
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 1
+    homingDuration: 1.2
+    turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
+  - pattern: {fileID: 11400000, guid: f9c93bb9f2bf4fd796559d68e748296f, type: 2}
+    delay: 31.5
+    speedMultiplier: 1
+    spawnSide: 1
+    useRandomHeight: 1
+    height: 0.5
+    flipX: 0
+    count: 2
+    spawnInterval: 0.45
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 1
+    homingDuration: 1.2
+    turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
+  - pattern: {fileID: 11400000, guid: 6659afc4bb2b4b1981e066c85a36dd8b, type: 2}
+    delay: 32.5
     speedMultiplier: 1
     spawnSide: 0
     useRandomHeight: 0
     height: 0.5
+    flipX: 0
     count: 1
     spawnInterval: 0
     formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 1
+    homingDuration: 1.2
+    turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
+  - pattern: {fileID: 11400000, guid: 5be1ecafe0834136b3db5495b5859ba6, type: 2}
+    delay: 35
+    speedMultiplier: 1
+    spawnSide: 0
+    useRandomHeight: 0
+    height: 0
+    flipX: 1
+    count: 1
+    spawnInterval: 0
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 0
+    homingDuration: 1.2
+    turnSpeed: 160
+    isPeekRetreat: 1
+    peekInsetDistance: 5
+    peekHoldDuration: 15
+  - pattern: {fileID: 11400000, guid: c4a78b79b94342a1aed28911f75df9c9, type: 2}
+    delay: 37
+    speedMultiplier: 1
+    spawnSide: 1
+    useRandomHeight: 0
+    height: 0.5
+    flipX: 0
+    count: 2
+    spawnInterval: 0.5
+    formation: 1
+    fanSpreadAngle: 45
+    trackingMode: 0
+    homingDuration: 1.2
+    turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
+  - pattern: {fileID: 11400000, guid: 1940ded0250c42a284fd6be9a70fa60a, type: 2}
+    delay: 38
+    speedMultiplier: 1
+    spawnSide: 3
+    useRandomHeight: 0
+    height: 0.5
+    flipX: 0
+    count: 2
+    spawnInterval: 0.5
+    formation: 0
+    fanSpreadAngle: 45
+    trackingMode: 2
+    homingDuration: 0.5
+    turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
+  - pattern: {fileID: 11400000, guid: f9c93bb9f2bf4fd796559d68e748296f, type: 2}
+    delay: 40
+    speedMultiplier: 1
+    spawnSide: 1
+    useRandomHeight: 0
+    height: 0.5
+    flipX: 0
+    count: 3
+    spawnInterval: 0
+    formation: 3
+    fanSpreadAngle: 45
+    trackingMode: 0
+    homingDuration: 1.2
+    turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
+  - pattern: {fileID: 11400000, guid: f9c93bb9f2bf4fd796559d68e748296f, type: 2}
+    delay: 41
+    speedMultiplier: 1
+    spawnSide: 0
+    useRandomHeight: 0
+    height: 0.5
+    flipX: 0
+    count: 3
+    spawnInterval: 0
+    formation: 3
+    fanSpreadAngle: 30
+    trackingMode: 0
+    homingDuration: 1.2
+    turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
+  - pattern: {fileID: 11400000, guid: 6659afc4bb2b4b1981e066c85a36dd8b, type: 2}
+    delay: 43
+    speedMultiplier: 1
+    spawnSide: 0
+    useRandomHeight: 0
+    height: 0.5
+    flipX: 0
+    count: 4
+    spawnInterval: 0.3
+    formation: 1
     fanSpreadAngle: 45
     trackingMode: 0
     homingDuration: 1.2

@@ -42,6 +42,10 @@ public class MemeWaveDataEditor : Editor
         "Height (0~1)",
         "정규화 스폰 높이 (0.0 = 최하단, 0.5 = 중단, 1.0 = 최상단)");
 
+    private static readonly GUIContent FlipXLabel = new GUIContent(
+        "Flip X (체크 시 좌우 반전)",
+        "체크하면 스프라이트를 좌우 반전(flipX = true)합니다. 기본값(해제)은 항상 원본 방향을 유지합니다.");
+
     // 3. 개수 및 포메이션 (Formation)
     private static readonly GUIContent CountLabel = new GUIContent(
         "Count",
@@ -205,6 +209,7 @@ public class MemeWaveDataEditor : Editor
         SerializedProperty spawnSideProp = stepProp.FindPropertyRelative("spawnSide");
         SerializedProperty useRandomHeightProp = stepProp.FindPropertyRelative("useRandomHeight");
         SerializedProperty heightProp = stepProp.FindPropertyRelative("height");
+        SerializedProperty flipXProp = stepProp.FindPropertyRelative("flipX");
 
         SerializedProperty countProp = stepProp.FindPropertyRelative("count");
         SerializedProperty spawnIntervalProp = stepProp.FindPropertyRelative("spawnInterval");
@@ -281,6 +286,7 @@ public class MemeWaveDataEditor : Editor
             {
                 DrawField(heightProp, HeightLabel);
             }
+            DrawField(flipXProp, FlipXLabel);
 
             // 3. 개수 및 포메이션 (Formation)
             DrawDivider();
@@ -348,6 +354,7 @@ public class MemeWaveDataEditor : Editor
         SetEnumIndex(stepProp, "spawnSide", (int)SpawnSideOverride.RandomHorizontal);
         SetBool(stepProp, "useRandomHeight", false);
         SetFloat(stepProp, "height", 0.5f);
+        SetBool(stepProp, "flipX", false);
 
         SetInt(stepProp, "count", 1);
         SetFloat(stepProp, "spawnInterval", 0f);

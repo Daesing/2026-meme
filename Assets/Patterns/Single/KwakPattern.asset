@@ -17,7 +17,7 @@ MonoBehaviour:
   overrideMaterial: {fileID: 2100000, guid: 56973eb923c0b894894d0519ab73dc4e, type: 2}
   projectileScaleMultiplier: 1
   moveSpeed: 15
-  warningStyle: 1
+  warningStyle: 0
   warningDuration: 1
   trajectoryThickness: 1
   trajectoryColor: {r: 0, g: 1, b: 1, a: 0.35}
@@ -26,5 +26,10 @@ MonoBehaviour:
   warningSoundVolume: 1
   attackSfx: {fileID: 0}
   soundVolume: 1
+  playAsShortsTrack: 0
   memeTitle: Kwak
   failComment: 
+  isHealItem: 0
+  healAmount: 1
+  fullHpBonusScore: 500
+  itemLifetime: 8

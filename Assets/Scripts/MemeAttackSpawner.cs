@@ -461,7 +461,8 @@ public class MemeAttackSpawner : MonoBehaviour
                 fanSpreadAngleOverride: step.EffectiveFanSpreadAngle,
                 isPeekRetreat: step.IsPeekRetreat,
                 peekInsetDistance: step.PeekInsetDistance,
-                peekHoldDuration: step.PeekHoldDuration);
+                peekHoldDuration: step.PeekHoldDuration,
+                flipX: step.FlipX);
         }
 
         onCompleted?.Invoke();
@@ -483,7 +484,8 @@ public class MemeAttackSpawner : MonoBehaviour
         float? fanSpreadAngleOverride = null,
         bool isPeekRetreat = false,
         float peekInsetDistance = 2.0f,
-        float peekHoldDuration = 2.5f)
+        float peekHoldDuration = 2.5f,
+        bool flipX = false)
     {
         TrackingMode effectiveTrackingMode = isPeekRetreat
             ? TrackingMode.None
@@ -544,6 +546,7 @@ public class MemeAttackSpawner : MonoBehaviour
                     isPeekRetreat,
                     peekInsetDistance,
                     peekHoldDuration,
+                    flipX,
                     () =>
                     {
                         shotCompleted = true;
@@ -615,7 +618,8 @@ public class MemeAttackSpawner : MonoBehaviour
                 turnSpeedOverride: turnSpeedOverride,
                 isPeekRetreat: isPeekRetreat,
                 peekInsetDistance: peekInsetDistance,
-                peekHoldDuration: peekHoldDuration);
+                peekHoldDuration: peekHoldDuration,
+                flipX: flipX);
         }
     }
 
@@ -631,6 +635,7 @@ public class MemeAttackSpawner : MonoBehaviour
         bool isPeekRetreat,
         float peekInsetDistance,
         float peekHoldDuration,
+        bool flipX,
         System.Action onCompleted)
     {
         if (pattern != null && pattern.obstaclePrefab != null)
@@ -675,7 +680,8 @@ public class MemeAttackSpawner : MonoBehaviour
                 turnSpeedOverride: turnSpeedOverride,
                 isPeekRetreat: isPeekRetreat,
                 peekInsetDistance: peekInsetDistance,
-                peekHoldDuration: peekHoldDuration);
+                peekHoldDuration: peekHoldDuration,
+                flipX: flipX);
         }
 
         onCompleted?.Invoke();
@@ -1000,7 +1006,8 @@ public class MemeAttackSpawner : MonoBehaviour
         float? turnSpeedOverride = null,
         bool isPeekRetreat = false,
         float peekInsetDistance = 2.0f,
-        float peekHoldDuration = 2.5f)
+        float peekHoldDuration = 2.5f,
+        bool flipX = false)
     {
         MemeAttackObstacle instance = Instantiate(pattern.obstaclePrefab, shot.SpawnPos, Quaternion.identity);
         instance.SetSourcePattern(pattern);
@@ -1026,7 +1033,8 @@ public class MemeAttackSpawner : MonoBehaviour
             sourcePattern: pattern,
             isPeekRetreat: isPeekRetreat,
             peekInsetDistance: peekInsetDistance,
-            peekHoldDuration: peekHoldDuration
+            peekHoldDuration: peekHoldDuration,
+            flipX: flipX
         );
     }
 

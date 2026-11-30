@@ -23,9 +23,10 @@ MonoBehaviour:
   - pattern: {fileID: 11400000, guid: d25e008c99c742dea34092bca91e33e7, type: 2}
     delay: 0
     speedMultiplier: 1
-    spawnSide: 1
+    spawnSide: 0
     useRandomHeight: 0
     height: 0
+    keepOriginalFacing: 0
     count: 1
     spawnInterval: 0
     formation: 0
@@ -42,6 +43,7 @@ MonoBehaviour:
     spawnSide: 3
     useRandomHeight: 1
     height: 0
+    keepOriginalFacing: 0
     count: 1
     spawnInterval: 0
     formation: 0
@@ -58,6 +60,7 @@ MonoBehaviour:
     spawnSide: 2
     useRandomHeight: 0
     height: 0.7
+    keepOriginalFacing: 0
     count: 3
     spawnInterval: 0
     formation: 3
