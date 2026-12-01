@@ -15,6 +15,8 @@
 - `Assets/Scripts/HitFeelController.cs`
 - `Assets/Scripts/PlayerBoxController.cs`
 - `Assets/Scripts/AudioManager.cs`
+- `Assets/Scripts/UI/TitleScreenUI.cs`
+- `Assets/Scripts/UI/GameHudUI.cs`
 - `Assets/Scripts/UI/ResultReportUI.cs`
 
 ### `Assets/Prefabs/`
@@ -75,13 +77,19 @@
   - `Main Camera`에 부착되어 피격 연출을 담당합니다(미부착 시 `GameManager`가 `Camera.main`에서 탐색하거나 동적으로 부착).
   - `PlayHitFeedback` 코루틴을 통해 히트스톱(`Time.timeScale = 0f` + `WaitForSecondsRealtime`) 후 `Time.unscaledDeltaTime` 기반 카메라 흔들림을 수행하며, 비활성화/파괴 시 `Time.timeScale` 및 카메라 위치를 원복(`RestoreState`)합니다.
 
+- **`TitleScreenUI`** (`Assets/Scripts/UI/TitleScreenUI.cs`)
+  - 씬 최초 실행 시 `MainTitle.jpg` 배경 이미지 기반의 `TitlePanel`(1920x1080 `Scale With Screen Size`, `BestScoreText`, `StartExamButton`, `BgmVolumeButton`, `SfxVolumeButton`, 모두 `Recipekorea SDF` 폰트 적용)을 표시하고 `OnEnable`/`Start` 시 `PlayerPrefs`(`MemeLicense_BestScore`) 기반 최고 기록(`"{0:N0}점"`)과 BGM/SFX 볼륨 게이지(0~5단계: 0%~100%)를 동기화합니다.
+  - `BgmVolumeButton`/`SfxVolumeButton` 클릭 시 0~5단계로 순환하며 `AudioManager.SetBgmVolumeLevel`/`SetSfxVolumeLevel` 및 `PlayerPrefs`(`MemeLicense_BgmVolumeLevel`, `MemeLicense_SfxVolumeLevel`)에 즉시 반영하고 게이지(`■`/`□`)를 갱신합니다.
+  - 타이틀 활성화 중 `Time.unscaledDeltaTime` 기준으로 `StartExamButton`·`BgmVolumeButton`·`SfxVolumeButton`의 `EventTrigger` 기반 호버/클릭 스케일 펀치(`0.95x ~ 1.05x`) 및 `AudioManager` 버튼 클릭 SFX(`PlayButtonClickSfx` 폴백)를 처리합니다.
+  - `"① 시험 응시하기"` 버튼 클릭(또는 `Space`/`Enter`) 시 `TitlePanel`을 닫고 `GameManager.StartExam()`을 호출해 `GameHudPanel`, `MemeAttackSpawner`, `mainBgm`을 즉시 시작합니다.
+
 - **`ResultReportUI`** (`Assets/Scripts/UI/ResultReportUI.cs`)
   - 게임 오버 시 **'2026 밈 능력 검정시험 성적통지표'** UI를 출력(`ShowReport`)합니다.
-  - 점수 기준에 따른 급수 판정(`불합격`, `3급`, `2급`, `1급`, `특급`), `PlayerPrefs`(`MemeLicense_BestScore`) 기반 최고 기록 갱신/표시, 탈락 주범 `MemePatternData`의 스프라이트/`memeTitle`/`failComment` 표시, 재도전 버튼(`retryButton` → `GameManager.RestartGame()`) 바인딩을 담당합니다.
+  - 점수 기준에 따른 급수 판정(`불합격`, `3급`, `2급`, `1급`, `특급`), `PlayerPrefs`(`MemeLicense_BestScore`) 기반 최고 기록 갱신/표시, 탈락 주범 `MemePatternData`의 스프라이트/`memeTitle`/`failComment` 표시, 재도전 버튼(`retryButton` → `GameManager.RestartGame()`) 및 메인 복귀 버튼(`returnToTitleButton` → `GameManager.ReturnToTitle()`, 씬 재로드 후 `TitleScreenUI` 재활성화 및 무음 대기 복귀) 바인딩을 담당합니다.
 
 ### 보조 시스템 스크립트
 - **`PlayerBoxController`** (`Assets/Scripts/PlayerBoxController.cs`): 2D 플레이어 좌우 이동(`A`/`D`)과 다단 점프(`W`/`Space`, `maxJumps`), `BoxCastAll` 기반 지면 판정, `SetInputEnabled(bool)`을 통한 게임 오버 시 입력 차단을 담당합니다.
-- **`AudioManager`** (`Assets/Scripts/AudioManager.cs`): 싱글톤(`AudioManager.Instance`, `DontDestroyOnLoad`)으로 초기화(`Awake`) 시 `bgmSource.playOnAwake = false` 및 `bgmSource.Stop()`을 강제하여 타이틀 화면에서 BGM 자동 재생을 방지하며, 외부에서 명시적으로 호출할 때만 BGM(`Time.unscaledDeltaTime` 기반 페이드 전환 `PlayBgm`, 기본 BGM 복귀 `RestoreMainBgm`, 정지/페이드아웃 `StopBgm`, 기본 BGM 처음부터 재시작 `RestartMainBgm`) 및 공통 SFX(`PlayWarningSFX`, `PlayJumpSFX`, `PlayHitSFX`, `PlayGameOverSfx`, `PlaySFX`) 재생을 담당합니다.
+- **`AudioManager`** (`Assets/Scripts/AudioManager.cs`): 싱글톤(`AudioManager.Instance`, `DontDestroyOnLoad`)으로 초기화(`Awake`) 시 `PlayerPrefs`(`MemeLicense_BgmVolumeLevel`, `MemeLicense_SfxVolumeLevel`)에서 0~5단계 볼륨을 복원하고 `bgmSource.playOnAwake = false` 및 `bgmSource.Stop()`을 강제하여 타이틀 화면에서 BGM 자동 재생을 방지하며, 외부에서 명시적으로 호출할 때만 BGM(`Time.unscaledDeltaTime` 기반 페이드 전환 `PlayBgm`, 기본 BGM 복귀 `RestoreMainBgm`, 정지/페이드아웃 `StopBgm`, 기본 BGM 처음부터 재시작 `RestartMainBgm`), 볼륨 단계 설정(`SetBgmVolumeLevel`, `SetSfxVolumeLevel`) 및 공통 SFX(`PlayWarningSFX`, `PlayJumpSFX`, `PlayHitSFX`, `PlayGameOverSfx`, `PlayButtonClickSfx`, `PlaySFX`) 재생을 담당합니다.
 
 ### 이벤트 및 데이터 흐름 요약
 1. `MemeAttackSpawner` → 점수 해금 조건(`minUnlockScore`) 기반 `MemeWaveData` 셔플백 선택 → 각 `WaveStep`의 타이밍(`delay`)·스폰 방향(`spawnSide`)·높이(`useRandomHeight`/`height`)·개수/포메이션(`count`/`formation`)·추적(`trackingMode`)·점수 난이도 속도 배율 직접 적용 → 경고 연출(`WarningTrajectory` / `WarningMark`) → `MemeAttackObstacle` 스폰 및 `SourcePattern` 주입

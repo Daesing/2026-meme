@@ -3,6 +3,10 @@ using UnityEngine;
 
 public class AudioManager : MonoBehaviour
 {
+    public const string BgmVolumeLevelPrefsKey = "MemeLicense_BgmVolumeLevel";
+    public const string SfxVolumeLevelPrefsKey = "MemeLicense_SfxVolumeLevel";
+    public const int MaxVolumeLevel = 5;
+
     public static AudioManager Instance { get; private set; }
 
     [Header("Lifecycle")]
@@ -22,6 +26,7 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip jumpSfx;
     [SerializeField] private AudioClip hitSfx;
     [SerializeField] private AudioClip gameOverSfx;
+    [SerializeField] private AudioClip buttonClickSfx;
     [SerializeField, Range(0f, 1f)] private float sfxVolume = 1f;
 
     private Coroutine bgmFadeRoutine;
@@ -31,6 +36,10 @@ public class AudioManager : MonoBehaviour
     public AudioSource BgmSource => bgmSource;
     public AudioSource SfxSource => sfxSource;
     public AudioSource ShortsSource => shortsSource;
+    public float BgmVolume => Mathf.Clamp01(bgmVolume);
+    public float SfxVolume => Mathf.Clamp01(sfxVolume);
+    public int BgmVolumeLevel => Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(bgmVolume) * MaxVolumeLevel), 0, MaxVolumeLevel);
+    public int SfxVolumeLevel => Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(sfxVolume) * MaxVolumeLevel), 0, MaxVolumeLevel);
 
     private void Awake()
     {
@@ -41,6 +50,7 @@ public class AudioManager : MonoBehaviour
         }
 
         Instance = this;
+        LoadSavedVolumes();
         targetBgmVolume = Mathf.Clamp01(bgmVolume);
 
         if (dontDestroyOnLoad)
@@ -49,6 +59,7 @@ public class AudioManager : MonoBehaviour
         }
 
         EnsureAudioSources();
+        bgmSource.volume = targetBgmVolume;
         bgmSource.playOnAwake = false;
         bgmSource.Stop();
         shortsSource.playOnAwake = false;
@@ -321,6 +332,67 @@ public class AudioManager : MonoBehaviour
         }
 
         PlaySFX(gameOverSfx, volume);
+    }
+
+    public void PlayButtonClickSfx(float volume = 1f)
+    {
+        if (buttonClickSfx != null)
+        {
+            PlaySFX(buttonClickSfx, volume);
+            return;
+        }
+
+        PlayJumpSFX(volume);
+    }
+
+    public void SetBgmVolumeLevel(int level, bool savePrefs = true)
+    {
+        int clampedLevel = Mathf.Clamp(level, 0, MaxVolumeLevel);
+        bgmVolume = clampedLevel / (float)MaxVolumeLevel;
+        targetBgmVolume = bgmVolume;
+
+        if (bgmSource != null && bgmFadeRoutine == null)
+        {
+            bgmSource.volume = bgmVolume;
+        }
+
+        if (savePrefs)
+        {
+            PlayerPrefs.SetInt(BgmVolumeLevelPrefsKey, clampedLevel);
+            PlayerPrefs.Save();
+        }
+    }
+
+    public void SetSfxVolumeLevel(int level, bool savePrefs = true)
+    {
+        int clampedLevel = Mathf.Clamp(level, 0, MaxVolumeLevel);
+        sfxVolume = clampedLevel / (float)MaxVolumeLevel;
+
+        if (shortsSource != null && shortsSource.isPlaying)
+        {
+            shortsSource.volume = sfxVolume;
+        }
+
+        if (savePrefs)
+        {
+            PlayerPrefs.SetInt(SfxVolumeLevelPrefsKey, clampedLevel);
+            PlayerPrefs.Save();
+        }
+    }
+
+    private void LoadSavedVolumes()
+    {
+        if (PlayerPrefs.HasKey(BgmVolumeLevelPrefsKey))
+        {
+            int savedBgmLevel = Mathf.Clamp(PlayerPrefs.GetInt(BgmVolumeLevelPrefsKey, MaxVolumeLevel), 0, MaxVolumeLevel);
+            bgmVolume = savedBgmLevel / (float)MaxVolumeLevel;
+        }
+
+        if (PlayerPrefs.HasKey(SfxVolumeLevelPrefsKey))
+        {
+            int savedSfxLevel = Mathf.Clamp(PlayerPrefs.GetInt(SfxVolumeLevelPrefsKey, MaxVolumeLevel), 0, MaxVolumeLevel);
+            sfxVolume = savedSfxLevel / (float)MaxVolumeLevel;
+        }
     }
 
     private void EnsureAudioSources()

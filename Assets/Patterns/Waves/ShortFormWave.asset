@@ -16,42 +16,51 @@ MonoBehaviour:
   minUnlockScore: 0
   weight: 1
   postWaveDelay: 1.2
-  waveBgm: {fileID: 0}
+  waveBgm: {fileID: 8300000, guid: 2e9cd9499f572be45b53bcb8c63639a4, type: 3}
   restoreMainBgmOnEnd: 1
   muteMainBgmDuringWave: 0
   steps:
   - pattern: {fileID: 11400000, guid: dd54d4574deb4adbafe8a5340ee2f743, type: 2}
-    delay: 5
+    delay: 0
     speedMultiplier: 1
     spawnSide: 0
-    useRandomHeight: 1
+    useRandomHeight: 0
     height: 0
+    flipX: 0
     count: 1
-    spawnInterval: 0
+    spawnInterval: 2
     formation: 0
     fanSpreadAngle: 45
     trackingMode: 1
     homingDuration: 1.2
     turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
   - pattern: {fileID: 11400000, guid: a7cf8e34b2c043499cab163e0ff3a877, type: 2}
-    delay: 7
+    delay: 8
     speedMultiplier: 1
-    spawnSide: 3
+    spawnSide: 0
     useRandomHeight: 0
     height: 0.5
-    count: 1
+    flipX: 0
+    count: 2
     spawnInterval: 0
-    formation: 0
+    formation: 2
     fanSpreadAngle: 45
     trackingMode: 0
     homingDuration: 1.2
     turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
   - pattern: {fileID: 11400000, guid: eafd1ce2d9504587b5e882eed24e8085, type: 2}
-    delay: 0
+    delay: 18
     speedMultiplier: 1
     spawnSide: 3
     useRandomHeight: 0
     height: 0.5
+    flipX: 0
     count: 1
     spawnInterval: 0
     formation: 0
@@ -59,25 +68,16 @@ MonoBehaviour:
     trackingMode: 0
     homingDuration: 1.2
     turnSpeed: 160
-  - pattern: {fileID: 11400000, guid: 54726bf95ae040caaf9b2d999d22705c, type: 2}
-    delay: 0
-    speedMultiplier: 1
-    spawnSide: 3
-    useRandomHeight: 0
-    height: 0.5
-    count: 1
-    spawnInterval: 0
-    formation: 0
-    fanSpreadAngle: 45
-    trackingMode: 0
-    homingDuration: 1.2
-    turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
   - pattern: {fileID: 11400000, guid: 44b0721667aec8f40ab228a7828fd3b9, type: 2}
-    delay: 0
+    delay: 25
     speedMultiplier: 1
     spawnSide: 3
     useRandomHeight: 0
     height: 0.5
+    flipX: 0
     count: 1
     spawnInterval: 0
     formation: 0
@@ -85,12 +85,16 @@ MonoBehaviour:
     trackingMode: 0
     homingDuration: 1.2
     turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5
   - pattern: {fileID: 11400000, guid: f60d1f5630f447d183c11a47f3d6ec41, type: 2}
-    delay: 0
+    delay: 31
     speedMultiplier: 1
     spawnSide: 3
     useRandomHeight: 0
     height: 0.5
+    flipX: 0
     count: 1
     spawnInterval: 0
     formation: 0
@@ -98,3 +102,6 @@ MonoBehaviour:
     trackingMode: 0
     homingDuration: 1.2
     turnSpeed: 160
+    isPeekRetreat: 0
+    peekInsetDistance: 2
+    peekHoldDuration: 2.5

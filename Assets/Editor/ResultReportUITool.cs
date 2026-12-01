@@ -68,7 +68,7 @@ public static class ResultReportUITool
         cardRect.anchorMin = new Vector2(0.5f, 0.5f);
         cardRect.anchorMax = new Vector2(0.5f, 0.5f);
         cardRect.pivot = new Vector2(0.5f, 0.5f);
-        cardRect.sizeDelta = new Vector2(880f, 760f);
+        cardRect.sizeDelta = new Vector2(880f, 840f);
         cardRect.anchoredPosition = Vector2.zero;
 
         Image cardBg = cardObj.AddComponent<Image>();
@@ -247,8 +247,8 @@ public static class ResultReportUITool
         retryBtnRect.anchorMin = new Vector2(0.5f, 0f);
         retryBtnRect.anchorMax = new Vector2(0.5f, 0f);
         retryBtnRect.pivot = new Vector2(0.5f, 0f);
-        retryBtnRect.sizeDelta = new Vector2(380f, 80f);
-        retryBtnRect.anchoredPosition = new Vector2(0f, 34f);
+        retryBtnRect.sizeDelta = new Vector2(420f, 72f);
+        retryBtnRect.anchoredPosition = new Vector2(0f, 112f);
 
         Image retryBtnBg = retryBtnObj.AddComponent<Image>();
         retryBtnBg.color = NeonCyan;
@@ -275,6 +275,40 @@ public static class ResultReportUITool
         );
         StretchFull(retryBtnLabel.rectTransform, 12f, 8f);
 
+        // 7-2. Return To Title Button
+        GameObject returnBtnObj = CreateUIObject("ReturnToTitleButton", cardObj.transform);
+        RectTransform returnBtnRect = returnBtnObj.GetComponent<RectTransform>();
+        returnBtnRect.anchorMin = new Vector2(0.5f, 0f);
+        returnBtnRect.anchorMax = new Vector2(0.5f, 0f);
+        returnBtnRect.pivot = new Vector2(0.5f, 0f);
+        returnBtnRect.sizeDelta = new Vector2(420f, 64f);
+        returnBtnRect.anchoredPosition = new Vector2(0f, 28f);
+
+        Image returnBtnBg = returnBtnObj.AddComponent<Image>();
+        returnBtnBg.color = BoxBgColor;
+        AddNeonOutline(returnBtnObj, NeonCyan, new Vector2(2f, -2f));
+
+        Button returnToTitleButton = returnBtnObj.AddComponent<Button>();
+        ColorBlock returnColors = returnToTitleButton.colors;
+        returnColors.normalColor = BoxBgColor;
+        returnColors.highlightedColor = new Color(0.06f, 0.22f, 0.34f, 1f);
+        returnColors.pressedColor = new Color(0.01f, 0.08f, 0.14f, 1f);
+        returnColors.selectedColor = BoxBgColor;
+        returnToTitleButton.colors = returnColors;
+        returnToTitleButton.targetGraphic = returnBtnBg;
+
+        TMP_Text returnBtnLabel = CreateTMPText(
+            "ReturnToTitleButtonText",
+            returnBtnObj.transform,
+            "메인화면으로 돌아가기",
+            fontAsset,
+            26f,
+            NeonCyanSoft,
+            TextAlignmentOptions.Center,
+            FontStyles.Bold
+        );
+        StretchFull(returnBtnLabel.rectTransform, 12f, 8f);
+
         // 8. Attach & Wire ResultReportUI Component
         ResultReportUI reportUI = panelObj.AddComponent<ResultReportUI>();
         SerializedObject serializedReport = new SerializedObject(reportUI);
@@ -285,6 +319,7 @@ public static class ResultReportUITool
         serializedReport.FindProperty("killerTitleText").objectReferenceValue = killerTitleText;
         serializedReport.FindProperty("killerCommentText").objectReferenceValue = killerCommentText;
         serializedReport.FindProperty("retryButton").objectReferenceValue = retryButton;
+        serializedReport.FindProperty("returnToTitleButton").objectReferenceValue = returnToTitleButton;
         serializedReport.ApplyModifiedPropertiesWithoutUndo();
 
         // Hide panel by default so it only appears on Game Over

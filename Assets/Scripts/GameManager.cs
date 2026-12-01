@@ -161,6 +161,16 @@ public class GameManager : MonoBehaviour
 
     public void RestartGame()
     {
+        ReloadSceneInternal(skipTitle: true);
+    }
+
+    public void ReturnToTitle()
+    {
+        ReloadSceneInternal(skipTitle: false);
+    }
+
+    private void ReloadSceneInternal(bool skipTitle)
+    {
         ResetInvincibility();
         PlayerBoxController player = ResolvePlayerController();
         if (player != null)
@@ -177,7 +187,7 @@ public class GameManager : MonoBehaviour
         OnHpChanged?.Invoke(currentHp, maxHp);
         OnScoreChanged?.Invoke(score);
 
-        skipTitleOnNextLoad = true;
+        skipTitleOnNextLoad = skipTitle;
         AudioManager.Instance?.StopBgm();
         Time.timeScale = 1f;
         Scene activeScene = SceneManager.GetActiveScene();

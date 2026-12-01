@@ -26,5 +26,10 @@ MonoBehaviour:
   warningSoundVolume: 1
   attackSfx: {fileID: 0}
   soundVolume: 1
+  playAsShortsTrack: 0
   memeTitle: Yaru
   failComment: 
+  isHealItem: 0
+  healAmount: 1
+  fullHpBonusScore: 500
+  itemLifetime: 8

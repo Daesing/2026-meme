@@ -15,6 +15,7 @@ public class ResultReportUI : MonoBehaviour
     [SerializeField] private TMP_Text killerTitleText;
     [SerializeField] private TMP_Text killerCommentText;
     [SerializeField] private Button retryButton;
+    [SerializeField] private Button returnToTitleButton;
 
     [Header("Grade Score Thresholds")]
     [SerializeField, Min(0f)] private float grade3Score = 1000f;
@@ -31,6 +32,7 @@ public class ResultReportUI : MonoBehaviour
 
     private bool isReportShown;
     private bool isRetryBound;
+    private bool isReturnToTitleBound;
 
     public static float GetSavedBestScore()
     {
@@ -39,7 +41,7 @@ public class ResultReportUI : MonoBehaviour
 
     private void Awake()
     {
-        BindRetryButton();
+        BindButtons();
 
         if (!isReportShown && reportPanel != null && reportPanel != gameObject)
         {
@@ -49,13 +51,13 @@ public class ResultReportUI : MonoBehaviour
 
     private void OnDestroy()
     {
-        UnbindRetryButton();
+        UnbindButtons();
     }
 
     public void ShowReport(float score, float bestScore, MemePatternData killerPattern)
     {
         isReportShown = true;
-        BindRetryButton();
+        BindButtons();
 
         float clampedScore = Mathf.Max(0f, score);
         float storedBest = GetSavedBestScore();
@@ -225,35 +227,59 @@ public class ResultReportUI : MonoBehaviour
         return sr != null ? sr.sprite : null;
     }
 
-    private void BindRetryButton()
+    private void BindButtons()
     {
-        if (isRetryBound || retryButton == null)
+        if (!isRetryBound && retryButton != null)
         {
-            return;
+            retryButton.onClick.AddListener(HandleRetryClicked);
+            isRetryBound = true;
         }
 
-        retryButton.onClick.AddListener(HandleRetryClicked);
-        isRetryBound = true;
+        if (!isReturnToTitleBound && returnToTitleButton != null)
+        {
+            returnToTitleButton.onClick.AddListener(HandleReturnToTitleClicked);
+            isReturnToTitleBound = true;
+        }
     }
 
-    private void UnbindRetryButton()
+    private void UnbindButtons()
     {
-        if (!isRetryBound || retryButton == null)
+        if (isRetryBound && retryButton != null)
         {
-            return;
+            retryButton.onClick.RemoveListener(HandleRetryClicked);
+            isRetryBound = false;
         }
 
-        retryButton.onClick.RemoveListener(HandleRetryClicked);
-        isRetryBound = false;
+        if (isReturnToTitleBound && returnToTitleButton != null)
+        {
+            returnToTitleButton.onClick.RemoveListener(HandleReturnToTitleClicked);
+            isReturnToTitleBound = false;
+        }
     }
 
     private void HandleRetryClicked()
     {
+        AudioManager.Instance?.PlayButtonClickSfx();
         Time.timeScale = 1f;
 
         if (GameManager.Instance != null)
         {
             GameManager.Instance.RestartGame();
+            return;
+        }
+
+        Scene activeScene = SceneManager.GetActiveScene();
+        SceneManager.LoadScene(activeScene.buildIndex);
+    }
+
+    private void HandleReturnToTitleClicked()
+    {
+        AudioManager.Instance?.PlayButtonClickSfx();
+        Time.timeScale = 1f;
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.ReturnToTitle();
             return;
         }
 
